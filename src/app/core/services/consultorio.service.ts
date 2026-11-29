@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+﻿import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -231,10 +231,52 @@ export class ConsultorioService {
     });
   }
 
+  private validarVigenciaCredencialQr(codigoQr: string): { valido: boolean; motivo?: string } {
+    if (!codigoQr.startsWith('DENTISSA-STAFF:')) {
+      return { valido: true };
+    }
+
+    const partes = codigoQr.split(':');
+    if (partes.length !== 5) {
+      return { valido: false, motivo: 'Formato de credencial QR inválido.' };
+    }
+
+    const uid = Number(partes[1]);
+    const ventanaMinuto = Number(partes[3]);
+    const firmaRecibida = partes[4].toUpperCase();
+
+    if (!Number.isInteger(uid) || !Number.isInteger(ventanaMinuto)) {
+      return { valido: false, motivo: 'Datos de credencial QR corruptos.' };
+    }
+
+    const firmaEsperada = ((uid * 7919 + ventanaMinuto * 104729) >>> 0)
+      .toString(16)
+      .toUpperCase()
+      .padStart(8, '0');
+
+    if (firmaRecibida !== firmaEsperada) {
+      return { valido: false, motivo: 'Firma de credencial QR no válida.' };
+    }
+
+    const minutoActual = Math.floor(Date.now() / 60000);
+    if (Math.abs(minutoActual - ventanaMinuto) > 1) {
+      return { valido: false, motivo: 'Código QR expirado. Genera uno nuevo en tu pantalla.' };
+    }
+
+    return { valido: true };
+  }
+
   async validarYAbrirPuertaQr(codigoQr: string): Promise<{ ok: boolean; mensaje: string }> {
     const limpio = codigoQr.trim();
     if (!limpio) {
       return { ok: false, mensaje: 'Código QR vacío.' };
+    }
+
+    const vigencia = this.validarVigenciaCredencialQr(limpio);
+    if (!vigencia.valido) {
+      const motivo = vigencia.motivo || 'Código QR expirado o inválido.';
+      this.registrarAuditoria('Lector QR Puerta', `QR rechazado localmente (${motivo})`, 'AUTOMATICO');
+      return { ok: false, mensaje: motivo };
     }
 
     try {
