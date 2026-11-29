@@ -48,7 +48,7 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
     <ion-content class="qr-content">
       <div class="segment-wrap">
         <ion-segment mode="ios" [value]="vistaActiva()" (ionChange)="cambiarVista($event)">
-          <ion-segment-button value="mi-qr">
+          <ion-segment-button value="credencial">
             <ion-icon name="qr-code-outline"></ion-icon>
             <ion-label>Mi QR de Acceso</ion-label>
           </ion-segment-button>
@@ -362,6 +362,10 @@ export class QrAccesoPage implements OnInit, OnDestroy {
       closeCircleOutline,
       timeOutline,
     });
+  }
+
+  ionViewWillEnter(): void {
+    void this.actualizarCicloQr();
   }
 
   ngOnInit(): void {
