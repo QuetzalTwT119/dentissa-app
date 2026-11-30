@@ -2,13 +2,10 @@ import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular
 import {
   IonButton,
   IonContent,
-  IonHeader,
   IonIcon,
   IonLabel,
   IonSegment,
   IonSegmentButton,
-  IonTitle,
-  IonToolbar,
 } from '@ionic/angular/standalone';
 import { Html5Qrcode } from 'html5-qrcode';
 import { addIcons } from 'ionicons';
@@ -29,16 +26,14 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
   selector: 'app-qr-acceso',
   standalone: true,
   imports: [
-    IonHeader,
-    IonToolbar,
-    IonTitle,
     IonContent,
     IonButton,
     IonIcon,
     IonSegment,
     IonSegmentButton,
     IonLabel,
-  , AppHeaderComponent],
+    AppHeaderComponent,
+  ],
   template: `
     <app-header titulo="Acceso QR • Puerta Principal"></app-header>
 
@@ -55,6 +50,7 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
           </ion-segment-button>
         </ion-segment>
       </div>
+
       <div class="scanner-wrapper">
         @if (vistaActiva() === 'credencial') {
           <div class="scanner-card">
@@ -121,12 +117,25 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
             }
 
             @if (!escaneando()) {
-              <ion-button expand="block" color="primary" class="cam-btn" style="--background: #B01E53; --background-activated: #8d2045; --color: #ffffff;" (click)="iniciarCamara()">
+              <ion-button
+                expand="block"
+                color="primary"
+                class="cam-btn"
+                style="--background: #B01E53; --background-activated: #8d2045; --color: #ffffff;"
+                (click)="iniciarCamara()"
+              >
                 <ion-icon slot="start" name="camera-outline"></ion-icon>
                 ACTIVAR CÁMARA QR
               </ion-button>
             } @else {
-              <ion-button expand="block" color="medium" fill="outline" class="cam-btn" style="--background: #B01E53; --background-activated: #8d2045; --color: #ffffff;" (click)="detenerCamara()">
+              <ion-button
+                expand="block"
+                color="medium"
+                fill="outline"
+                class="cam-btn"
+                style="--background: #B01E53; --background-activated: #8d2045; --color: #ffffff;"
+                (click)="detenerCamara()"
+              >
                 <ion-icon slot="start" name="stop-circle-outline"></ion-icon>
                 DETENER CÁMARA
               </ion-button>
@@ -138,10 +147,8 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
   `,
   styles: [
     `
-      .segment-toolbar {
-        --background: #FFFFFF;
-        padding: 8px 16px 10px;
-        border-bottom: 1px solid #e7ccd2;
+      .segment-wrap {
+        margin-bottom: 14px;
       }
       ion-segment {
         --background: #F7E6EA;
