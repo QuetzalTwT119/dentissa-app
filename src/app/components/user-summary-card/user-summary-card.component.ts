@@ -35,9 +35,9 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
           </div>
         </div>
 
-        <div class="aforo-badge">
+        <div class="aforo-badge" title="Sillas ocupadas en sala de espera">
           <ion-icon name="people-outline"></ion-icon>
-          <span>{{ consultorio.aforoActual() }}/{{ consultorio.capacidadMaxima }}</span>
+          <span>{{ consultorio.asientosOcupados() }}/{{ consultorio.capacidadMaxima }} sillas</span>
         </div>
       </div>
 
@@ -127,7 +127,7 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
         color: #B01E53;
         padding: 6px 12px;
         border-radius: 10px;
-        font-size: 0.9rem;
+        font-size: 0.85rem;
         font-weight: 800;
         flex-shrink: 0;
       }

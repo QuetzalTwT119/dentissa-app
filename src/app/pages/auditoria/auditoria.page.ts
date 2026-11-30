@@ -7,7 +7,6 @@ import { documentTextOutline, searchOutline, shieldOutline } from 'ionicons/icon
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
-import { UserSummaryCardComponent } from '../../components/user-summary-card/user-summary-card.component';
 import { ConsultorioService } from '../../core/services/consultorio.service';
 import { CategoriaAuditoria } from '../../models/consultorio.model';
 
@@ -16,14 +15,12 @@ type FiltroCategoria = 'TODAS' | CategoriaAuditoria;
 @Component({
   selector: 'app-auditoria',
   standalone: true,
-  imports: [DatePipe, FormsModule, IonContent, IonIcon, AppHeaderComponent, UserSummaryCardComponent],
+  imports: [DatePipe, FormsModule, IonContent, IonIcon, AppHeaderComponent],
   template: `
     <app-header titulo="Dentissa • Auditoría"></app-header>
 
     <ion-content class="page-content">
       <div class="main-container">
-        <app-user-summary-card></app-user-summary-card>
-
         <div class="card-box">
           <div class="card-header-flex">
             <div class="card-title">

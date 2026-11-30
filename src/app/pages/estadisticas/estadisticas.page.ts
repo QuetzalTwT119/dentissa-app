@@ -1,24 +1,27 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { IonContent, IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { barChartOutline, documentTextOutline, downloadOutline, funnelOutline } from 'ionicons/icons';
+import {
+  barChartOutline,
+  documentTextOutline,
+  downloadOutline,
+  funnelOutline,
+  informationCircleOutline,
+} from 'ionicons/icons';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
-import { UserSummaryCardComponent } from '../../components/user-summary-card/user-summary-card.component';
 import { ConsultorioService, RangoEstadistica } from '../../core/services/consultorio.service';
 
 @Component({
   selector: 'app-estadisticas',
   standalone: true,
-  imports: [IonContent, IonIcon, AppHeaderComponent, UserSummaryCardComponent],
+  imports: [IonContent, IonIcon, AppHeaderComponent],
   template: `
     <app-header titulo="Dentissa • Estadísticas"></app-header>
 
     <ion-content class="page-content">
       <div class="main-container">
-        <app-user-summary-card></app-user-summary-card>
-
         <div class="card-box">
           <div class="card-header-flex">
             <div class="card-title">
@@ -116,29 +119,36 @@ import { ConsultorioService, RangoEstadistica } from '../../core/services/consul
             </label>
           </div>
 
-          <!-- KPIS PRINCIPALES DE ESPERA Y VINCULACIÓN -->
+          @if (sinActividad()) {
+            <div class="empty-hint">
+              <ion-icon name="information-circle-outline"></ion-icon>
+              <span>Sin sesiones registradas aún. Los indicadores se actualizarán al detectar ocupación en sillas o lecturas QR.</span>
+            </div>
+          }
+
+          <!-- KPIS DINÁMICOS SEGÚN LA HILERA SELECCIONADA -->
           <div class="kpi-grid">
             <div class="kpi-item">
-              <div class="kpi-val">{{ formatearDuracion(consultorio.resumenEstadisticas().promedioSegundos) }}</div>
-              <div class="kpi-lbl">Espera Promedio</div>
+              <div class="kpi-val">{{ formatearDuracion(resumenFiltrado().promedioSegundos) }}</div>
+              <div class="kpi-lbl">Tiempo Sentado Prom.</div>
             </div>
             <div class="kpi-item">
-              <div class="kpi-val">{{ consultorio.resumenEstadisticas().asientoTop }}</div>
+              <div class="kpi-val">{{ resumenFiltrado().asientoTop }}</div>
               <div class="kpi-lbl">Más Utilizada</div>
             </div>
             <div class="kpi-item">
-              <div class="kpi-val">{{ consultorio.resumenEstadisticas().totalSesiones }}</div>
+              <div class="kpi-val">{{ resumenFiltrado().totalSesiones }}</div>
               <div class="kpi-lbl">Sesiones en Silla</div>
             </div>
             <div class="kpi-item">
-              <div class="kpi-val">{{ consultorio.resumenEstadisticas().sillasPorIngreso }}</div>
+              <div class="kpi-val">{{ resumenFiltrado().sillasPorIngreso }}</div>
               <div class="kpi-lbl">Sillas / Ingreso</div>
             </div>
           </div>
 
-          <!-- DESGLOSE DE APERTURAS DE PUERTA (PREPARADO PARA BD) -->
-          <div class="sub-section-title">Desglose de Accesos en Puerta</div>
-          <div class="kpi-grid-3">
+          <!-- DESGLOSE DE APERTURAS EN PUERTA + HORA PICO -->
+          <div class="sub-section-title">Accesos en Puerta y Actividad</div>
+          <div class="kpi-grid-4">
             <div class="kpi-mini">
               <div class="kpi-mini-val">{{ consultorio.resumenEstadisticas().qrPacientes }}</div>
               <div class="kpi-mini-lbl">QR Pacientes</div>
@@ -151,11 +161,15 @@ import { ConsultorioService, RangoEstadistica } from '../../core/services/consul
               <div class="kpi-mini-val">{{ consultorio.resumenEstadisticas().manualApp }}</div>
               <div class="kpi-mini-lbl">Apertura App</div>
             </div>
+            <div class="kpi-mini">
+              <div class="kpi-mini-val">{{ horaPicoDetectada() }}</div>
+              <div class="kpi-mini-lbl">Hora Pico</div>
+            </div>
           </div>
 
-          @if (consultorio.resumenEstadisticas().demoraAlta) {
+          @if (resumenFiltrado().demoraAlta) {
             <div class="alerta-demora">
-              Tiempo promedio en sala superior a 15 minutos.
+              Tiempo promedio sentado en sala superior a 15 minutos.
             </div>
           }
 
@@ -296,6 +310,24 @@ import { ConsultorioService, RangoEstadistica } from '../../core/services/consul
         font-weight: 700;
         outline: none;
       }
+      .empty-hint {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #F9F7F4;
+        border: 1px dashed #d9b6bd;
+        color: #6f5c60;
+        padding: 9px 12px;
+        border-radius: 10px;
+        font-size: 0.74rem;
+        font-weight: 600;
+        margin-bottom: 12px;
+      }
+      .empty-hint ion-icon {
+        color: #B01E53;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+      }
       .kpi-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
@@ -327,9 +359,9 @@ import { ConsultorioService, RangoEstadistica } from '../../core/services/consul
         color: #6f5c60;
         margin: 12px 0 8px;
       }
-      .kpi-grid-3 {
+      .kpi-grid-4 {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
         gap: 8px;
         margin-bottom: 12px;
       }
@@ -341,12 +373,12 @@ import { ConsultorioService, RangoEstadistica } from '../../core/services/consul
         text-align: center;
       }
       .kpi-mini-val {
-        font-size: 0.96rem;
+        font-size: 0.94rem;
         font-weight: 800;
         color: #1E1E1E;
       }
       .kpi-mini-lbl {
-        font-size: 0.68rem;
+        font-size: 0.67rem;
         font-weight: 700;
         color: #6f5c60;
       }
@@ -423,12 +455,72 @@ export class EstadisticasPage {
   asientosFiltrados = computed(() => {
     const hilera = this.filtroHilera();
     const lista = this.consultorio.estadisticasAsientos();
-    if (hilera === 'TODAS') return lista;
-    return lista.filter((a) => a.hilera === hilera);
+    const filtrados = hilera === 'TODAS' ? lista : lista.filter((a) => a.hilera === hilera);
+    const totalSubgrupo = filtrados.reduce((acc, a) => acc + a.vecesUsado, 0) || 1;
+
+    return filtrados.map((a) => ({
+      ...a,
+      porcentajeUso: a.vecesUsado === 0 ? 0 : Math.round((a.vecesUsado / totalSubgrupo) * 100),
+    }));
+  });
+
+  resumenFiltrado = computed(() => {
+    const stats = this.asientosFiltrados();
+    const general = this.consultorio.resumenEstadisticas();
+    const totalSesiones = stats.reduce((acc, s) => acc + s.vecesUsado, 0);
+    const totalSegundos = stats.reduce((acc, s) => acc + s.tiempoTotalSegundos, 0);
+    const promedioSegundos = totalSesiones > 0 ? Math.round(totalSegundos / totalSesiones) : 0;
+
+    const masUsado = [...stats].sort((a, b) => b.vecesUsado - a.vecesUsado)[0];
+    const asientoTop = masUsado && masUsado.vecesUsado > 0 ? `Silla #${masUsado.numero}` : 'Sin datos';
+
+    const basePacientes = general.qrPacientes + general.manualApp;
+    const sillasUnicasUsadas = stats.filter((s) => s.vecesUsado > 0).length;
+    const sillasPorIngreso =
+      basePacientes > 0 ? Number((Math.min(totalSesiones, sillasUnicasUsadas) / basePacientes).toFixed(2)) : 0;
+
+    return {
+      totalSesiones,
+      promedioSegundos,
+      asientoTop,
+      sillasPorIngreso,
+      demoraAlta: promedioSegundos > 900,
+    };
+  });
+
+  sinActividad = computed(() => {
+    const r = this.resumenFiltrado();
+    const g = this.consultorio.resumenEstadisticas();
+    return r.totalSesiones === 0 && g.qrPacientes === 0 && g.qrStaff === 0 && g.manualApp === 0;
+  });
+
+  horaPicoDetectada = computed(() => {
+    const logs = this.consultorio.auditoria().filter((l) => l.categoria === 'SENSORES' && l.accion.includes('ocupado'));
+    if (logs.length === 0) return 'Sin datos';
+    const conteoPorHora = new Map<number, number>();
+    logs.forEach((l) => {
+      const h = new Date(l.fechaHora).getHours();
+      conteoPorHora.set(h, (conteoPorHora.get(h) || 0) + 1);
+    });
+    let horaMax = 0;
+    let maxVal = -1;
+    conteoPorHora.forEach((cant, h) => {
+      if (cant > maxVal) {
+        maxVal = cant;
+        horaMax = h;
+      }
+    });
+    return `${String(horaMax).padStart(2, '0')}:00h`;
   });
 
   constructor() {
-    addIcons({ barChartOutline, documentTextOutline, downloadOutline, funnelOutline });
+    addIcons({
+      barChartOutline,
+      documentTextOutline,
+      downloadOutline,
+      funnelOutline,
+      informationCircleOutline,
+    });
   }
 
   seleccionarPeriodo(rango: RangoEstadistica): void {
@@ -472,7 +564,8 @@ export class EstadisticasPage {
 
   exportarPdf(): void {
     const doc = new jsPDF();
-    const resumen = this.consultorio.resumenEstadisticas();
+    const resumen = this.resumenFiltrado();
+    const general = this.consultorio.resumenEstadisticas();
     const periodo = this.etiquetaPeriodo();
 
     doc.setFillColor(176, 30, 83);
@@ -490,18 +583,19 @@ export class EstadisticasPage {
       startY: 46,
       head: [['Indicador', 'Valor']],
       body: [
-        ['Espera Promedio en Sala', this.formatearDuracion(resumen.promedioSegundos)],
+        ['Tiempo Sentado Promedio', this.formatearDuracion(resumen.promedioSegundos)],
         ['Silla Mas Utilizada', resumen.asientoTop],
-        ['Sesiones Totales en Sillas', String(resumen.totalSesiones)],
-        ['Ratio Sillas Ocupadas / Ingreso', String(resumen.sillasPorIngreso)],
-        ['Entradas QR Pacientes', String(resumen.qrPacientes)],
-        ['Entradas QR Staff', String(resumen.qrStaff)],
-        ['Aperturas Manuales desde App', String(resumen.manualApp)],
+        ['Sesiones en Silla', String(resumen.totalSesiones)],
+        ['Ratio Sillas / Ingreso', String(resumen.sillasPorIngreso)],
+        ['Hora Pico Detectada', this.horaPicoDetectada()],
+        ['Entradas QR Pacientes', String(general.qrPacientes)],
+        ['Entradas QR Staff', String(general.qrStaff)],
+        ['Aperturas Manuales desde App', String(general.manualApp)],
       ],
       headStyles: { fillColor: [176, 30, 83] },
     });
 
-    const finalY = (doc as any).lastAutoTable?.finalY || 110;
+    const finalY = (doc as any).lastAutoTable?.finalY || 115;
     autoTable(doc, {
       startY: finalY + 8,
       head: [['Asiento', 'Hilera', 'Usos', 'Tiempo Total', 'Participacion']],
