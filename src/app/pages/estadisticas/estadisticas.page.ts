@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { IonContent, IonIcon } from '@ionic/angular/standalone';
+import { IonContent, IonIcon, ViewWillEnter } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
   barChartOutline,
@@ -40,7 +40,7 @@ import { ConsultorioService, RangoEstadistica } from '../../core/services/consul
             </div>
           </div>
 
-          <!-- FILTRO DE PERIODO -->
+          <!-- FILTRO DE PERIODO (adaptado al backend: hoy, semana, mes, anio) -->
           <div class="periodo-bar">
             <button
               type="button"
@@ -122,11 +122,11 @@ import { ConsultorioService, RangoEstadistica } from '../../core/services/consul
           @if (sinActividad()) {
             <div class="empty-hint">
               <ion-icon name="information-circle-outline"></ion-icon>
-              <span>Sin sesiones registradas aún. Los indicadores se actualizarán al detectar ocupación en sillas o lecturas QR.</span>
+              <span>Sin sesiones registradas aún en el periodo seleccionado.</span>
             </div>
           }
 
-          <!-- KPIS DINÁMICOS SEGÚN LA HILERA SELECCIONADA -->
+          <!-- KPIS DINÁMICOS SEGÚN LA HILERA Y FECHAS SELECCIONADAS -->
           <div class="kpi-grid">
             <div class="kpi-item">
               <div class="kpi-val">{{ formatearDuracion(resumenFiltrado().promedioSegundos) }}</div>
@@ -428,7 +428,7 @@ import { ConsultorioService, RangoEstadistica } from '../../core/services/consul
     `,
   ],
 })
-export class EstadisticasPage {
+export class EstadisticasPage implements ViewWillEnter {
   consultorio = inject(ConsultorioService);
   filtroHilera = signal<'TODAS' | 'IZQUIERDA' | 'DERECHA'>('TODAS');
 
@@ -475,9 +475,8 @@ export class EstadisticasPage {
     const asientoTop = masUsado && masUsado.vecesUsado > 0 ? `Silla #${masUsado.numero}` : 'Sin datos';
 
     const basePacientes = general.qrPacientes + general.manualApp;
-    const sillasUnicasUsadas = stats.filter((s) => s.vecesUsado > 0).length;
     const sillasPorIngreso =
-      basePacientes > 0 ? Number((Math.min(totalSesiones, sillasUnicasUsadas) / basePacientes).toFixed(2)) : 0;
+      basePacientes > 0 ? Number((totalSesiones / basePacientes).toFixed(2)) : 0;
 
     return {
       totalSesiones,
@@ -521,6 +520,10 @@ export class EstadisticasPage {
       funnelOutline,
       informationCircleOutline,
     });
+  }
+
+  ionViewWillEnter(): void {
+    this.consultorio.consultarEstadisticasFiltradas();
   }
 
   seleccionarPeriodo(rango: RangoEstadistica): void {
@@ -567,6 +570,8 @@ export class EstadisticasPage {
     const resumen = this.resumenFiltrado();
     const general = this.consultorio.resumenEstadisticas();
     const periodo = this.etiquetaPeriodo();
+    const hilera = this.filtroHilera();
+    const asientosActuales = this.asientosFiltrados();
 
     doc.setFillColor(176, 30, 83);
     doc.rect(0, 0, 210, 26, 'F');
@@ -576,7 +581,7 @@ export class EstadisticasPage {
 
     doc.setTextColor(40, 40, 40);
     doc.setFontSize(10);
-    doc.text(`Periodo: ${periodo} | Hilera: ${this.filtroHilera()}`, 14, 34);
+    doc.text(`Periodo seleccionado: ${periodo} | Hilera: ${hilera}`, 14, 34);
     doc.text(`Generado: ${new Date().toLocaleString('es-MX')}`, 14, 40);
 
     autoTable(doc, {
@@ -585,7 +590,7 @@ export class EstadisticasPage {
       body: [
         ['Tiempo Sentado Promedio', this.formatearDuracion(resumen.promedioSegundos)],
         ['Silla Mas Utilizada', resumen.asientoTop],
-        ['Sesiones en Silla', String(resumen.totalSesiones)],
+        ['Sesiones en Silla (seleccion)', String(resumen.totalSesiones)],
         ['Ratio Sillas / Ingreso', String(resumen.sillasPorIngreso)],
         ['Hora Pico Detectada', this.horaPicoDetectada()],
         ['Entradas QR Pacientes', String(general.qrPacientes)],
@@ -599,7 +604,7 @@ export class EstadisticasPage {
     autoTable(doc, {
       startY: finalY + 8,
       head: [['Asiento', 'Hilera', 'Usos', 'Tiempo Total', 'Participacion']],
-      body: this.asientosFiltrados().map((s) => [
+      body: asientosActuales.map((s) => [
         `Silla #${s.numero}`,
         s.hilera,
         String(s.vecesUsado),
@@ -609,34 +614,32 @@ export class EstadisticasPage {
       headStyles: { fillColor: [176, 30, 83] },
     });
 
-    doc.save(`dentissa-estadisticas-${new Date().toISOString().slice(0, 10)}.pdf`);
+    const slugPeriodo = periodo.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    doc.save(`dentissa-estadisticas-${slugPeriodo}-${hilera.toLowerCase()}.pdf`);
   }
 
   exportarCsv(): void {
-    const r = this.consultorio.rangoEstadistica();
-    const sufijo =
-      r === 'mes'
-        ? `mes-${this.consultorio.mesSeleccionado()}-${this.consultorio.anioSeleccionado()}`
-        : r === 'anio'
-          ? `anio-${this.consultorio.anioSeleccionado()}`
-          : `${r}-${new Date().toISOString().slice(0, 10)}`;
+    const periodo = this.etiquetaPeriodo();
+    const hilera = this.filtroHilera();
+    const slugPeriodo = periodo.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
     const filas = [
-      ['Asiento', 'Hilera', 'Veces Usado', 'Tiempo Total (seg)', 'Porcentaje Uso (%)'],
+      ['Periodo', 'Hilera', 'Asiento', 'Veces Usado', 'Tiempo Total (seg)', 'Porcentaje Uso (%)'],
       ...this.asientosFiltrados().map((s) => [
-        `Silla #${s.numero}`,
+        `"${periodo}"`,
         s.hilera,
+        `Silla #${s.numero}`,
         s.vecesUsado,
         s.tiempoTotalSegundos,
         `${s.porcentajeUso}%`,
       ]),
     ];
-    const csv = filas.map((f) => f.join(',')).join('\n');
+    const csv = '\uFEFF' + filas.map((f) => f.join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `estadisticas-${sufijo}.csv`;
+    link.download = `dentissa-estadisticas-${slugPeriodo}-${hilera.toLowerCase()}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   }

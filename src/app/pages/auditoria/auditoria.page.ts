@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { IonContent, IonIcon, ViewWillEnter } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
+  calendarOutline,
+  closeCircleOutline,
   documentTextOutline,
   downloadOutline,
   refreshOutline,
@@ -17,6 +19,7 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
 import { CategoriaAuditoria } from '../../models/consultorio.model';
 
 type FiltroCategoria = 'TODAS' | CategoriaAuditoria;
+type RangoBitacora = 'todas' | 'hoy' | 'semana' | 'mes' | 'rango';
 
 @Component({
   selector: 'app-auditoria',
@@ -48,6 +51,70 @@ type FiltroCategoria = 'TODAS' | CategoriaAuditoria;
             </div>
           </div>
 
+          <!-- FILTROS RÁPIDOS DE FECHA -->
+          <div class="periodo-bar">
+            <button
+              type="button"
+              class="p-btn"
+              [class.p-sel]="rangoFecha() === 'todas'"
+              (click)="seleccionarRangoFecha('todas')"
+            >Todas</button>
+            <button
+              type="button"
+              class="p-btn"
+              [class.p-sel]="rangoFecha() === 'hoy'"
+              (click)="seleccionarRangoFecha('hoy')"
+            >Hoy</button>
+            <button
+              type="button"
+              class="p-btn"
+              [class.p-sel]="rangoFecha() === 'semana'"
+              (click)="seleccionarRangoFecha('semana')"
+            >7 días</button>
+            <button
+              type="button"
+              class="p-btn"
+              [class.p-sel]="rangoFecha() === 'mes'"
+              (click)="seleccionarRangoFecha('mes')"
+            >Mes actual</button>
+            <button
+              type="button"
+              class="p-btn"
+              [class.p-sel]="rangoFecha() === 'rango'"
+              (click)="seleccionarRangoFecha('rango')"
+            >Fechas</button>
+          </div>
+
+          <!-- SELECTOR DE FECHAS DESDE / HASTA -->
+          <div class="fecha-filtros-row">
+            <label class="filtro-label">
+              <ion-icon name="calendar-outline"></ion-icon>
+              <span>Desde:</span>
+              <input
+                type="date"
+                class="filtro-select"
+                [ngModel]="fechaDesde()"
+                (ngModelChange)="onCambiarDesde($event)"
+              />
+            </label>
+            <label class="filtro-label">
+              <ion-icon name="calendar-outline"></ion-icon>
+              <span>Hasta:</span>
+              <input
+                type="date"
+                class="filtro-select"
+                [ngModel]="fechaHasta()"
+                (ngModelChange)="onCambiarHasta($event)"
+              />
+            </label>
+            @if (fechaDesde() || fechaHasta()) {
+              <button type="button" class="clear-date-btn" (click)="limpiarFechas()" title="Limpiar fechas">
+                <ion-icon name="close-circle-outline"></ion-icon>
+                Limpiar
+              </button>
+            }
+          </div>
+
           <!-- FILTROS POR CATEGORÍA -->
           <div class="chips-bar">
             @for (cat of categorias; track cat.valor) {
@@ -55,7 +122,7 @@ type FiltroCategoria = 'TODAS' | CategoriaAuditoria;
                 type="button"
                 class="chip-btn"
                 [class.chip-sel]="categoriaActiva() === cat.valor"
-                (click)="seleccionarCategoria(cat.valor)"
+                (click)="categoriaActiva.set(cat.valor)"
               >
                 {{ cat.etiqueta }}
               </button>
@@ -151,30 +218,91 @@ type FiltroCategoria = 'TODAS' | CategoriaAuditoria;
         border-radius: 9px;
         cursor: pointer;
       }
-      .pdf-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        background: #B01E53;
-        border: 1px solid #B01E53;
-        color: #FFFFFF;
-        font-size: 0.72rem;
-        font-weight: 800;
-        padding: 6px 11px;
-        border-radius: 9px;
-        cursor: pointer;
-      }
+      .pdf-btn,
       .csv-btn {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        background: #FFFFFF;
+        gap: 4px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        padding: 6px 10px;
+        border-radius: 9px;
+        cursor: pointer;
+      }
+      .pdf-btn {
+        background: #B01E53;
         border: 1px solid #B01E53;
+        color: #FFFFFF;
+      }
+      .csv-btn {
+        background: #F7E6EA;
+        border: 1px solid #E5C2CC;
+        color: #B01E53;
+      }
+      .periodo-bar {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+      .p-btn {
+        padding: 7px 6px;
+        border-radius: 9px;
+        border: 1px solid #d9b6bd;
+        background: #ffffff;
+        color: #6f5c60;
+        font-size: 0.72rem;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .p-btn.p-sel {
+        background: #B01E53;
+        border-color: #B01E53;
+        color: #ffffff;
+      }
+      .fecha-filtros-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+        padding: 8px 10px;
+        background: #F9F7F4;
+        border: 1px solid #EFEBE9;
+        border-radius: 10px;
+      }
+      .filtro-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: #6f5c60;
+        flex: 1;
+        min-width: 145px;
+      }
+      .filtro-select {
+        flex: 1;
+        padding: 6px 8px;
+        border-radius: 8px;
+        border: 1px solid #d9b6bd;
+        background: #ffffff;
+        color: #1E1E1E;
+        font-size: 0.76rem;
+        font-weight: 700;
+        outline: none;
+      }
+      .clear-date-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid #d9b6bd;
+        background: #ffffff;
         color: #B01E53;
         font-size: 0.72rem;
         font-weight: 800;
-        padding: 6px 11px;
-        border-radius: 9px;
         cursor: pointer;
       }
       .chips-bar {
@@ -294,6 +422,9 @@ type FiltroCategoria = 'TODAS' | CategoriaAuditoria;
 export class AuditoriaPage implements ViewWillEnter {
   consultorio = inject(ConsultorioService);
 
+  rangoFecha = signal<RangoBitacora>('todas');
+  fechaDesde = signal<string>('');
+  fechaHasta = signal<string>('');
   categoriaActiva = signal<FiltroCategoria>('TODAS');
   terminoBusqueda = signal<string>('');
 
@@ -308,9 +439,19 @@ export class AuditoriaPage implements ViewWillEnter {
   logsFiltrados = computed(() => {
     const cat = this.categoriaActiva();
     const q = this.terminoBusqueda().trim().toLowerCase();
+    const desde = this.fechaDesde();
+    const hasta = this.fechaHasta();
+
+    const inicioMs = desde ? new Date(`${desde}T00:00:00`).getTime() : null;
+    const finMs = hasta ? new Date(`${hasta}T23:59:59.999`).getTime() : null;
 
     return this.consultorio.auditoria().filter((item) => {
       if (cat !== 'TODAS' && item.categoria !== cat) return false;
+
+      const t = new Date(item.fechaHora).getTime();
+      if (inicioMs !== null && t < inicioMs) return false;
+      if (finMs !== null && t > finMs) return false;
+
       if (!q) return true;
       return (
         item.dispositivo.toLowerCase().includes(q) ||
@@ -321,20 +462,72 @@ export class AuditoriaPage implements ViewWillEnter {
   });
 
   constructor() {
-    addIcons({ shieldOutline, documentTextOutline, downloadOutline, refreshOutline, searchOutline });
+    addIcons({
+      calendarOutline,
+      closeCircleOutline,
+      documentTextOutline,
+      downloadOutline,
+      refreshOutline,
+      searchOutline,
+      shieldOutline,
+    });
   }
 
   ionViewWillEnter(): void {
     this.recargar();
   }
 
-  seleccionarCategoria(cat: FiltroCategoria): void {
-    this.categoriaActiva.set(cat);
-    this.consultorio.consultarAuditoriaHistorica(cat, this.terminoBusqueda());
+  recargar(): void {
+    this.consultorio.consultarAuditoriaHistorica();
   }
 
-  recargar(): void {
-    this.consultorio.consultarAuditoriaHistorica(this.categoriaActiva(), this.terminoBusqueda());
+  seleccionarRangoFecha(rango: RangoBitacora): void {
+    this.rangoFecha.set(rango);
+    const hoy = new Date();
+    const fmt = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+    if (rango === 'todas') {
+      this.fechaDesde.set('');
+      this.fechaHasta.set('');
+    } else if (rango === 'hoy') {
+      const h = fmt(hoy);
+      this.fechaDesde.set(h);
+      this.fechaHasta.set(h);
+    } else if (rango === 'semana') {
+      const hace7 = new Date(hoy.getTime() - 6 * 86400000);
+      this.fechaDesde.set(fmt(hace7));
+      this.fechaHasta.set(fmt(hoy));
+    } else if (rango === 'mes') {
+      const inicioMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+      this.fechaDesde.set(fmt(inicioMes));
+      this.fechaHasta.set(fmt(hoy));
+    }
+  }
+
+  onCambiarDesde(val: string): void {
+    this.fechaDesde.set(val || '');
+    this.rangoFecha.set(val || this.fechaHasta() ? 'rango' : 'todas');
+  }
+
+  onCambiarHasta(val: string): void {
+    this.fechaHasta.set(val || '');
+    this.rangoFecha.set(val || this.fechaDesde() ? 'rango' : 'todas');
+  }
+
+  limpiarFechas(): void {
+    this.fechaDesde.set('');
+    this.fechaHasta.set('');
+    this.rangoFecha.set('todas');
+  }
+
+  descripcionFiltroFechas(): string {
+    const d = this.fechaDesde();
+    const h = this.fechaHasta();
+    if (d && h) return d === h ? d : `${d} a ${h}`;
+    if (d) return `Desde ${d}`;
+    if (h) return `Hasta ${h}`;
+    return 'Historico completo';
   }
 
   etiquetaCategoria(cat: CategoriaAuditoria): string {
@@ -345,6 +538,10 @@ export class AuditoriaPage implements ViewWillEnter {
   }
 
   exportarPdf(): void {
+    const seleccionados = this.logsFiltrados();
+    const rangoTxt = this.descripcionFiltroFechas();
+    const catTxt = this.categoriaActiva();
+    const qTxt = this.terminoBusqueda().trim();
     const doc = new jsPDF();
 
     doc.setFillColor(176, 30, 83);
@@ -354,14 +551,18 @@ export class AuditoriaPage implements ViewWillEnter {
     doc.text('DENTISSA - Bitacora de Eventos IoT', 14, 16);
 
     doc.setTextColor(40, 40, 40);
-    doc.setFontSize(10);
-    doc.text(`Filtro: ${this.categoriaActiva()} | Registros: ${this.logsFiltrados().length}`, 14, 34);
-    doc.text(`Generado: ${new Date().toLocaleString('es-MX')}`, 14, 40);
+    doc.setFontSize(9.5);
+    doc.text(
+      `Fechas: ${rangoTxt} | Categoria: ${catTxt}${qTxt ? ' | Busqueda: "' + qTxt + '"' : ''}`,
+      14,
+      34
+    );
+    doc.text(`Registros exportados: ${seleccionados.length} | Generado: ${new Date().toLocaleString('es-MX')}`, 14, 40);
 
     autoTable(doc, {
       startY: 46,
       head: [['Fecha / Hora', 'Categoria', 'Dispositivo', 'Accion', 'Responsable']],
-      body: this.logsFiltrados().map((l) => [
+      body: seleccionados.map((l) => [
         new Date(l.fechaHora).toLocaleString('es-MX'),
         this.etiquetaCategoria(l.categoria),
         l.dispositivo,
@@ -372,12 +573,16 @@ export class AuditoriaPage implements ViewWillEnter {
       styles: { fontSize: 8 },
     });
 
-    doc.save(`dentissa-bitacora-${new Date().toISOString().slice(0, 10)}.pdf`);
+    const slug = `${catTxt.toLowerCase()}-${rangoTxt.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+    doc.save(`dentissa-bitacora-${slug}.pdf`);
   }
 
   exportarCsv(): void {
+    const seleccionados = this.logsFiltrados();
+    const rangoTxt = this.descripcionFiltroFechas();
+    const catTxt = this.categoriaActiva();
     const headers = ['Fecha y Hora', 'Categoria', 'Dispositivo', 'Accion', 'Responsable', 'Origen'];
-    const rows = this.logsFiltrados().map((l) => [
+    const rows = seleccionados.map((l) => [
       new Date(l.fechaHora).toLocaleString('es-MX'),
       this.etiquetaCategoria(l.categoria),
       `"${l.dispositivo.replace(/"/g, '""')}"`,
@@ -390,7 +595,8 @@ export class AuditoriaPage implements ViewWillEnter {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `dentissa-bitacora-${new Date().toISOString().slice(0, 10)}.csv`;
+    const slug = `${catTxt.toLowerCase()}-${rangoTxt.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+    a.download = `dentissa-bitacora-${slug}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }

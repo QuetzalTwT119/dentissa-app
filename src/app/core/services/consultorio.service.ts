@@ -189,10 +189,10 @@ export class ConsultorioService {
         this.historialDisponible.set(true);
         this.cargandoEstadisticas.set(false);
 
-        const totalQr = Number(res?.total_entradas_qr || 0);
-        const qrPac = res?.entradas_qr_paciente !== undefined ? Number(res.entradas_qr_paciente) : totalQr;
-        const qrStf = Number(res?.entradas_qr_staff || 0);
-        const manApp = Number(res?.aperturas_manual_app || 0);
+        const rem = res?.resumen || res || {};
+        const qrPac = Number(rem.qr_pacientes ?? rem.entradas_qr_paciente ?? res?.total_entradas_qr ?? 0);
+        const qrStf = Number(rem.qr_staff ?? rem.entradas_qr_staff ?? 0);
+        const manApp = Number(rem.manual_app ?? rem.aperturas_manual_app ?? 0);
 
         this.entradasQrPacienteHist.set(qrPac);
         this.entradasQrStaffHist.set(qrStf);
@@ -628,7 +628,7 @@ export class ConsultorioService {
 
   consultarAuditoriaHistorica(categoria?: string, q?: string): void {
     this.cargandoAuditoria.set(true);
-    const params: string[] = ['limit=250'];
+    const params: string[] = ['limit=300'];
     if (categoria && categoria !== 'TODAS') {
       params.push(`categoria=${encodeURIComponent(categoria)}`); } if (q && q.trim()) { params.push(`q=${encodeURIComponent(q.trim())}`);
     }
