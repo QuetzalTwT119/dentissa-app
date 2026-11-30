@@ -28,7 +28,7 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
           <div class="card-header-flex">
             <div>
               <div class="card-title">Control de la sala</div>
-              <div class="card-sub">Toca puerta o ventiladores</div>
+              <div class="card-sub">Toca la puerta o un ventilador para controlarlos.</div>
             </div>
             <button
               type="button"
@@ -53,7 +53,7 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
         --padding-start: 14px;
         --padding-end: 14px;
         --padding-top: 10px;
-        --padding-bottom: 12px;
+        --padding-bottom: 14px;
       }
       .main-container {
         max-width: 960px;
@@ -62,8 +62,8 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
       .card-box {
         background: #FFFFFF;
         border: 1px solid var(--d-line);
-        border-radius: 20px;
-        padding: 14px;
+        border-radius: 24px;
+        padding: 14px 16px;
         box-shadow: var(--d-sombra);
         margin-bottom: 8px;
       }
@@ -75,17 +75,18 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
         margin-bottom: 10px;
       }
       .card-title {
-        font-size: 1.125rem;
+        font-size: 1.1875rem;
         font-weight: 500;
         color: var(--d-ink);
         font-family: var(--d-serif);
+        letter-spacing: -0.01em;
         line-height: 1.2;
       }
       .card-sub {
         font-size: 0.75rem;
         font-weight: 400;
         color: var(--d-muted);
-        margin-top: 1px;
+        margin-top: 2px;
       }
       .reset-auto-btn {
         display: inline-flex;
@@ -99,7 +100,7 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
         padding: 6px 12px;
         border-radius: 999px;
         cursor: pointer;
-        min-height: 34px;
+        min-height: 36px;
         white-space: nowrap;
       }
     `,
