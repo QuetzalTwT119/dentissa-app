@@ -87,7 +87,7 @@ export class ConsultorioService {
   );
 
   readonly citasAtendidasHoy = computed(
-    () => Math.max(this.entradasQrPacienteHoy() + this.entradasQrStaffHoy(), this.llegadasQr().length)
+    () => this.entradasQrPacienteHoy() + this.entradasQrStaffHoy()
   );
 
   readonly estadisticasAsientos = computed<EstadisticaAsiento[]>(() => {
@@ -315,10 +315,7 @@ export class ConsultorioService {
         }
       }
 
-      this.llegadasQr.update((lista) => [
-        { id: this.seqId++, nombre, tipo, codigoQr: limpio.split(':').slice(0, 2).join(':'), horaLlegada: new Date() },
-        ...lista,
-      ]);
+      this.sincronizarDesdeBackend();
 
       this.recalcularAutomatizacion();
       this.registrarAuditoria(
@@ -373,6 +370,23 @@ export class ConsultorioService {
         }
         if (res?.aperturas_manual_app_hoy !== undefined) {
           this.aperturasManualAppHoy.set(Number(res.aperturas_manual_app_hoy));
+        }
+
+        // Entradas guardadas en el servidor: las ve cualquier dispositivo, no
+        // solo el que escaneó el código.
+        if (Array.isArray(res?.ultimas_entradas)) {
+          const anterior = this.llegadasQr()[0]?.id;
+          const llegadas: RegistroLlegadaQr[] = res.ultimas_entradas.map((e: any) => ({
+            id: Number(e.id),
+            nombre: String(e.nombre || 'Sin nombre'),
+            tipo: e.origen === 'QR_PACIENTE' ? 'PACIENTE' : 'PERSONAL',
+            codigoQr: '',
+            horaLlegada: new Date(e.hora),
+          }));
+          if (llegadas[0]?.id !== anterior) {
+            this.llegadasQr.set(llegadas);
+            if (anterior !== undefined && this.auth.esSuperAdmin()) this.consultarAuditoriaHistorica();
+          }
         }
 
         if (Array.isArray(res.asientos)) {
@@ -564,21 +578,23 @@ export class ConsultorioService {
 
   alternarPuertaManual(): void {
     const abrir = !this.puertaAbierta();
-    this.puertaAbierta.set(abrir);
+    if (!abrir) this.puertaAbierta.set(false);
     if (this.puertaTimer) clearTimeout(this.puertaTimer);
 
     if (abrir) {
-      this.aperturasManualAppHoy.update((v) => v + 1);
+      // Solo se muestra abierta si el servidor aceptó la orden.
       this.http.post(`${this.apiIotUrl}/puerta/abrir`, { codigo_qr: 'MANUAL_APP' }).subscribe({
-        error: () => {},
+        next: () => {
+          this.puertaAbierta.set(true);
+          this.recalcularAutomatizacion();
+          if (this.puertaTimer) clearTimeout(this.puertaTimer);
+          this.puertaTimer = setTimeout(() => {
+            this.puertaAbierta.set(false);
+            this.recalcularAutomatizacion();
+          }, 3000);
+        },
+        error: () => this.puertaAbierta.set(false),
       });
-      this.recalcularAutomatizacion();
-      this.registrarAuditoria('Puerta Servomotor', 'Apertura manual desde app', 'MANUAL', 'APP_MANUAL');
-
-      this.puertaTimer = setTimeout(() => {
-        this.puertaAbierta.set(false);
-        this.recalcularAutomatizacion();
-      }, 3000);
     } else {
       this.recalcularAutomatizacion();
       this.registrarAuditoria('Puerta Servomotor', 'Cierre manual desde app', 'MANUAL', 'APP_MANUAL');
