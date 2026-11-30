@@ -1,9 +1,15 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonContent, IonIcon } from '@ionic/angular/standalone';
+import { IonContent, IonIcon, ViewWillEnter } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { documentTextOutline, searchOutline, shieldOutline } from 'ionicons/icons';
+import {
+  documentTextOutline,
+  downloadOutline,
+  refreshOutline,
+  searchOutline,
+  shieldOutline,
+} from 'ionicons/icons';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { AppHeaderComponent } from '../../components/app-header/app-header.component';
@@ -17,7 +23,7 @@ type FiltroCategoria = 'TODAS' | CategoriaAuditoria;
   standalone: true,
   imports: [DatePipe, FormsModule, IonContent, IonIcon, AppHeaderComponent],
   template: `
-    <app-header titulo="Dentissa • Auditoría"></app-header>
+    <app-header titulo="Dentissa • Bitácora"></app-header>
 
     <ion-content class="page-content">
       <div class="main-container">
@@ -27,10 +33,19 @@ type FiltroCategoria = 'TODAS' | CategoriaAuditoria;
               <ion-icon name="shield-outline"></ion-icon>
               <span>Bitácora de Eventos IoT ({{ logsFiltrados().length }})</span>
             </div>
-            <button type="button" class="pdf-btn" (click)="exportarPdf()">
-              <ion-icon name="document-text-outline"></ion-icon>
-              Exportar PDF
-            </button>
+            <div class="export-group">
+              <button type="button" class="refresh-btn" (click)="recargar()" title="Actualizar">
+                <ion-icon name="refresh-outline"></ion-icon>
+              </button>
+              <button type="button" class="pdf-btn" (click)="exportarPdf()">
+                <ion-icon name="document-text-outline"></ion-icon>
+                PDF
+              </button>
+              <button type="button" class="csv-btn" (click)="exportarCsv()">
+                <ion-icon name="download-outline"></ion-icon>
+                CSV
+              </button>
+            </div>
           </div>
 
           <!-- FILTROS POR CATEGORÍA -->
@@ -40,7 +55,7 @@ type FiltroCategoria = 'TODAS' | CategoriaAuditoria;
                 type="button"
                 class="chip-btn"
                 [class.chip-sel]="categoriaActiva() === cat.valor"
-                (click)="categoriaActiva.set(cat.valor)"
+                (click)="seleccionarCategoria(cat.valor)"
               >
                 {{ cat.etiqueta }}
               </button>
@@ -53,11 +68,14 @@ type FiltroCategoria = 'TODAS' | CategoriaAuditoria;
             <input
               type="text"
               placeholder="Filtrar por personal, silla, ventilador o acción..."
-              [(ngModel)]="terminoBusqueda"
+              [ngModel]="terminoBusqueda()"
+              (ngModelChange)="terminoBusqueda.set($event)"
             />
           </div>
 
-          @if (logsFiltrados().length === 0) {
+          @if (consultorio.cargandoAuditoria() && logsFiltrados().length === 0) {
+            <div class="empty-msg">Cargando registros de bitácora...</div>
+          } @else if (logsFiltrados().length === 0) {
             <div class="empty-msg">No hay eventos registrados con el filtro seleccionado.</div>
           }
 
@@ -68,7 +86,7 @@ type FiltroCategoria = 'TODAS' | CategoriaAuditoria;
                   <span class="cat-tag" [attr.data-cat]="log.categoria">{{ etiquetaCategoria(log.categoria) }}</span>
                   <span class="log-disp">{{ log.dispositivo }}</span>
                 </div>
-                <span class="log-time">{{ log.fechaHora | date: 'dd/MM HH:mm:ss' }}</span>
+                <span class="log-time">{{ log.fechaHora | date: 'dd/MM/yyyy HH:mm:ss' }}</span>
               </div>
               <div class="log-acc">{{ log.accion }}</div>
               <div class="log-user">
@@ -107,6 +125,7 @@ type FiltroCategoria = 'TODAS' | CategoriaAuditoria;
         align-items: center;
         gap: 8px;
         margin-bottom: 12px;
+        flex-wrap: wrap;
       }
       .card-title {
         font-size: 0.94rem;
@@ -116,6 +135,22 @@ type FiltroCategoria = 'TODAS' | CategoriaAuditoria;
         align-items: center;
         gap: 6px;
       }
+      .export-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .refresh-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #F9F7F4;
+        border: 1px solid #d9b6bd;
+        color: #B01E53;
+        padding: 6px 8px;
+        border-radius: 9px;
+        cursor: pointer;
+      }
       .pdf-btn {
         display: inline-flex;
         align-items: center;
@@ -123,6 +158,19 @@ type FiltroCategoria = 'TODAS' | CategoriaAuditoria;
         background: #B01E53;
         border: 1px solid #B01E53;
         color: #FFFFFF;
+        font-size: 0.72rem;
+        font-weight: 800;
+        padding: 6px 11px;
+        border-radius: 9px;
+        cursor: pointer;
+      }
+      .csv-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #FFFFFF;
+        border: 1px solid #B01E53;
+        color: #B01E53;
         font-size: 0.72rem;
         font-weight: 800;
         padding: 6px 11px;
@@ -177,7 +225,7 @@ type FiltroCategoria = 'TODAS' | CategoriaAuditoria;
         font-size: 0.78rem;
         color: #7d686c;
         text-align: center;
-        padding: 14px 0;
+        padding: 18px 0;
       }
       .log-row {
         padding: 10px 0;
@@ -243,11 +291,11 @@ type FiltroCategoria = 'TODAS' | CategoriaAuditoria;
     `,
   ],
 })
-export class AuditoriaPage {
+export class AuditoriaPage implements ViewWillEnter {
   consultorio = inject(ConsultorioService);
 
   categoriaActiva = signal<FiltroCategoria>('TODAS');
-  terminoBusqueda = '';
+  terminoBusqueda = signal<string>('');
 
   readonly categorias: { valor: FiltroCategoria; etiqueta: string }[] = [
     { valor: 'TODAS', etiqueta: 'Todos' },
@@ -259,7 +307,7 @@ export class AuditoriaPage {
 
   logsFiltrados = computed(() => {
     const cat = this.categoriaActiva();
-    const q = this.terminoBusqueda.trim().toLowerCase();
+    const q = this.terminoBusqueda().trim().toLowerCase();
 
     return this.consultorio.auditoria().filter((item) => {
       if (cat !== 'TODAS' && item.categoria !== cat) return false;
@@ -273,7 +321,20 @@ export class AuditoriaPage {
   });
 
   constructor() {
-    addIcons({ shieldOutline, documentTextOutline, searchOutline });
+    addIcons({ shieldOutline, documentTextOutline, downloadOutline, refreshOutline, searchOutline });
+  }
+
+  ionViewWillEnter(): void {
+    this.recargar();
+  }
+
+  seleccionarCategoria(cat: FiltroCategoria): void {
+    this.categoriaActiva.set(cat);
+    this.consultorio.consultarAuditoriaHistorica(cat, this.terminoBusqueda());
+  }
+
+  recargar(): void {
+    this.consultorio.consultarAuditoriaHistorica(this.categoriaActiva(), this.terminoBusqueda());
   }
 
   etiquetaCategoria(cat: CategoriaAuditoria): string {
@@ -290,7 +351,7 @@ export class AuditoriaPage {
     doc.rect(0, 0, 210, 26, 'F');
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(15);
-    doc.text('DENTISSA - Bitacora de Auditoria IoT', 14, 16);
+    doc.text('DENTISSA - Bitacora de Eventos IoT', 14, 16);
 
     doc.setTextColor(40, 40, 40);
     doc.setFontSize(10);
@@ -311,6 +372,26 @@ export class AuditoriaPage {
       styles: { fontSize: 8 },
     });
 
-    doc.save(`dentissa-auditoria-${new Date().toISOString().slice(0, 10)}.pdf`);
+    doc.save(`dentissa-bitacora-${new Date().toISOString().slice(0, 10)}.pdf`);
+  }
+
+  exportarCsv(): void {
+    const headers = ['Fecha y Hora', 'Categoria', 'Dispositivo', 'Accion', 'Responsable', 'Origen'];
+    const rows = this.logsFiltrados().map((l) => [
+      new Date(l.fechaHora).toLocaleString('es-MX'),
+      this.etiquetaCategoria(l.categoria),
+      `"${l.dispositivo.replace(/"/g, '""')}"`,
+      `"${l.accion.replace(/"/g, '""')}"`,
+      `"${l.usuarioNombre.replace(/"/g, '""')}"`,
+      l.origen,
+    ]);
+    const csv = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `dentissa-bitacora-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 }

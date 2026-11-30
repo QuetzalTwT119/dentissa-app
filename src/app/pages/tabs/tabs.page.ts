@@ -41,7 +41,7 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
 
           <ion-tab-button tab="auditoria" href="/tabs/auditoria">
             <ion-icon name="document-text-outline"></ion-icon>
-            <ion-label>Auditoría</ion-label>
+            <ion-label>Bitácora</ion-label>
           </ion-tab-button>
         }
       </ion-tab-bar>

@@ -153,6 +153,7 @@ export class ConsultorioService {
 
   constructor() {
     this.iniciarSincronizacionReal();
+    this.consultarAuditoriaHistorica();
     this.relojStatsInterval = setInterval(() => {
       if (this.asientosOcupados() > 0 && this.rangoEstadistica() === 'hoy') {
         this.ahoraTick.set(Date.now());
@@ -621,5 +622,37 @@ export class ConsultorioService {
       },
       ...lista.slice(0, 99),
     ]);
+  }
+
+  readonly cargandoAuditoria = signal<boolean>(false);
+
+  consultarAuditoriaHistorica(categoria?: string, q?: string): void {
+    this.cargandoAuditoria.set(true);
+    const params: string[] = ['limit=250'];
+    if (categoria && categoria !== 'TODAS') {
+      params.push(`categoria=${encodeURIComponent(categoria)}`); } if (q && q.trim()) { params.push(`q=${encodeURIComponent(q.trim())}`);
+    }
+
+    this.http.get<any>(`${this.apiIotUrl}/auditoria?${params.join('&')}`).subscribe({
+      next: (res) => {
+        this.cargandoAuditoria.set(false);
+        const lista = Array.isArray(res?.auditoria) ? res.auditoria : [];
+        const mapeados: RegistroAuditoria[] = lista.map((item: any, idx: number) => ({
+          id: Number(item.id) || idx + 10000,
+          usuarioNombre: item.usuarioNombre || 'Sistema IoT',
+          rol: 'super_admin',
+          rol_etiqueta: item.rol_etiqueta || 'Sistema',
+          dispositivo: item.dispositivo || 'Sala IoT',
+          accion: item.accion || '',
+          origen: (item.origen as OrigenMovimiento) || 'AUTOMATICO',
+          categoria: (item.categoria as CategoriaAuditoria) || 'SENSORES',
+          fechaHora: item.fechaHora ? new Date(item.fechaHora) : new Date(),
+        }));
+        this.auditoria.set(mapeados);
+      },
+      error: () => {
+        this.cargandoAuditoria.set(false);
+      },
+    });
   }
 }
