@@ -603,7 +603,7 @@ export class SalaPage implements OnInit {
   );
 
   hayAlgoEncendido = computed(
-    () => this.consultorio.luces().encendido || this.ventiladoresActivos() > 0
+    () => this.ventiladoresActivos() > 0
   );
 
   fotoPerfilUrl = computed(() => {

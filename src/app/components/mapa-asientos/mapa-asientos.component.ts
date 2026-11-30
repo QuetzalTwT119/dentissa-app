@@ -2,8 +2,6 @@ import { Component, inject } from '@angular/core';
 import { IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
-  bulb,
-  bulbOutline,
   lockClosedOutline,
   lockOpenOutline,
   person,
@@ -20,20 +18,8 @@ import { DispositivoId } from '../../models/consultorio.model';
   imports: [IonIcon],
   template: `
     <div class="consultorio-plano">
-      <!-- BARRA SUPERIOR DEL PLANO: LEDS Y PUERTA -->
+      <!-- BARRA SUPERIOR DEL PLANO: PUERTA PRINCIPAL -->
       <div class="top-infra-bar">
-        <button
-          type="button"
-          class="infra-chip"
-          [class.led-on]="consultorio.luces().encendido"
-          (click)="tocarActuador('LUCES')"
-        >
-          <ion-icon [name]="consultorio.luces().encendido ? 'bulb' : 'bulb-outline'"></ion-icon>
-          <span>
-            Leds: <strong>{{ consultorio.luces().encendido ? 'ON' : 'OFF' }}</strong>
-          </span>
-        </button>
-
         <button
           type="button"
           class="infra-chip"
@@ -149,36 +135,25 @@ import { DispositivoId } from '../../models/consultorio.model';
       }
       .top-infra-bar {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
+        grid-template-columns: 1fr;
         margin-bottom: 12px;
-      }
-      @media (max-width: 480px) {
-        .top-infra-bar {
-          grid-template-columns: 1fr;
-        }
       }
       .infra-chip {
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
-        padding: 9px 10px;
+        padding: 10px 12px;
         border-radius: 10px;
         border: 1px solid #EFEBE9;
         background: #F9F7F4;
         color: #5C5552;
-        font-size: 0.78rem;
+        font-size: 0.8rem;
         cursor: pointer;
         transition: transform 0.15s ease;
       }
       .infra-chip:active {
         transform: scale(0.98);
-      }
-      .led-on {
-        background: #FFF3E0;
-        border-color: #FFCC80;
-        color: #E65100;
       }
       .puerta-abierta {
         background: #E8F5E9;
@@ -320,8 +295,6 @@ export class MapaAsientosComponent {
       personOutline,
       syncCircle,
       syncCircleOutline,
-      bulb,
-      bulbOutline,
       lockOpenOutline,
       lockClosedOutline,
     });
