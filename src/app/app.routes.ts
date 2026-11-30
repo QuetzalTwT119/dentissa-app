@@ -20,7 +20,6 @@ export const routes: Routes = [
     children: [
       {
         path: 'sala',
-        data: { vista: 'plano' },
         loadComponent: () =>
           import('./pages/sala/sala.page').then((m) => m.SalaPage),
       },
@@ -32,16 +31,14 @@ export const routes: Routes = [
       {
         path: 'estadisticas',
         canActivate: [roleGuard(['super_admin'])],
-        data: { vista: 'stats' },
         loadComponent: () =>
-          import('./pages/sala/sala.page').then((m) => m.SalaPage),
+          import('./pages/estadisticas/estadisticas.page').then((m) => m.EstadisticasPage),
       },
       {
         path: 'auditoria',
         canActivate: [roleGuard(['super_admin'])],
-        data: { vista: 'auditoria' },
         loadComponent: () =>
-          import('./pages/sala/sala.page').then((m) => m.SalaPage),
+          import('./pages/auditoria/auditoria.page').then((m) => m.AuditoriaPage),
       },
       {
         path: '',

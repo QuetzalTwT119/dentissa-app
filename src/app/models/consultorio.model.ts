@@ -18,6 +18,7 @@ export type DispositivoId =
 
 export type ModoControl = 'AUTO' | 'MANUAL_ON' | 'MANUAL_OFF';
 export type OrigenMovimiento = 'AUTOMATICO' | 'MANUAL';
+export type CategoriaAuditoria = 'QR_PACIENTE' | 'QR_STAFF' | 'APP_MANUAL' | 'SENSORES';
 
 export interface AsientoEstado {
   numero: number;
@@ -43,6 +44,7 @@ export interface RegistroAuditoria {
   dispositivo: string;
   accion: string;
   origen: OrigenMovimiento;
+  categoria: CategoriaAuditoria;
   fechaHora: Date;
 }
 

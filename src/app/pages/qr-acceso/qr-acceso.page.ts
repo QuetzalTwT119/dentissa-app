@@ -21,6 +21,7 @@ import {
   timeOutline,
 } from 'ionicons/icons';
 import * as QRCode from 'qrcode';
+import { AppHeaderComponent } from '../../components/app-header/app-header.component';
 import { AuthService } from '../../core/services/auth.service';
 import { ConsultorioService } from '../../core/services/consultorio.service';
 
@@ -37,13 +38,9 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
     IonSegment,
     IonSegmentButton,
     IonLabel,
-  ],
+  , AppHeaderComponent],
   template: `
-    <ion-header class="ion-no-border">
-      <ion-toolbar style="--background: #B01E53; --color: #FFFFFF;">
-        <ion-title>Acceso QR • Puerta Principal</ion-title>
-      </ion-toolbar>
-    </ion-header>
+    <app-header titulo="Acceso QR • Puerta Principal"></app-header>
 
     <ion-content class="qr-content">
       <div class="segment-wrap">

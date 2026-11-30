@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   AsientoEstado,
+  CategoriaAuditoria,
   DispositivoId,
   EstadisticaAsiento,
   EstadoActuador,
@@ -41,8 +42,14 @@ export class ConsultorioService {
   readonly cargandoEstadisticas = signal<boolean>(false);
   readonly historialDisponible = signal<boolean>(true);
   readonly estadisticasHistoricas = signal<EstadisticaAsiento[]>([]);
-  readonly entradasQrHistoricas = signal<number>(0);
-  readonly entradasQrHoyBackend = signal<number>(0);
+
+  // Contadores alineados a tabla iot_aperturas_puerta (QR_PACIENTE, QR_STAFF, APP_MANUAL)
+  readonly entradasQrPacienteHoy = signal<number>(0);
+  readonly entradasQrStaffHoy = signal<number>(0);
+  readonly aperturasManualAppHoy = signal<number>(0);
+  readonly entradasQrPacienteHist = signal<number>(0);
+  readonly entradasQrStaffHist = signal<number>(0);
+  readonly aperturasManualAppHist = signal<number>(0);
 
   private inicioOcupacionMs = new Map<number, number>();
   private segundosAcumulados = signal<Record<number, number>>({
@@ -72,15 +79,6 @@ export class ConsultorioService {
     { id: 'VENTILADOR_4', nombre: 'Ventilador 4', zonaDescripcion: 'Der. Fondo (Asientos 5-6)', modo: 'AUTO', encendido: false },
   ]);
 
-  readonly telemetria = computed(() => ({
-    capacidadMaxima: this.capacidadMaxima,
-    esp32EnLinea: this.esp32EnLinea(),
-    ventiladores: this.ventiladores(),
-    asientos: this.asientos(),
-    puertaAbierta: this.puertaAbierta(),
-    aforoActual: this.aforoActual(),
-  }));
-
   readonly auditoria = signal<RegistroAuditoria[]>([]);
   readonly llegadasQr = signal<RegistroLlegadaQr[]>([]);
 
@@ -89,7 +87,7 @@ export class ConsultorioService {
   );
 
   readonly citasAtendidasHoy = computed(
-    () => Math.max(this.entradasQrHoyBackend(), this.llegadasQr().length)
+    () => Math.max(this.entradasQrPacienteHoy() + this.entradasQrStaffHoy(), this.llegadasQr().length)
   );
 
   readonly estadisticasAsientos = computed<EstadisticaAsiento[]>(() => {
@@ -130,10 +128,14 @@ export class ConsultorioService {
 
     const masUsado = [...stats].sort((a, b) => b.vecesUsado - a.vecesUsado)[0];
     const asientoTop = masUsado && masUsado.vecesUsado > 0 ? `Silla #${masUsado.numero}` : 'Sin datos';
-    const entradasQr =
-      this.rangoEstadistica() === 'hoy'
-        ? this.citasAtendidasHoy()
-        : this.entradasQrHistoricas();
+
+    const esHoy = this.rangoEstadistica() === 'hoy';
+    const qrPacientes = esHoy ? this.entradasQrPacienteHoy() : this.entradasQrPacienteHist();
+    const qrStaff = esHoy ? this.entradasQrStaffHoy() : this.entradasQrStaffHist();
+    const manualApp = esHoy ? this.aperturasManualAppHoy() : this.aperturasManualAppHist();
+    const entradasQr = qrPacientes + qrStaff;
+    const basePacientes = qrPacientes + manualApp;
+    const sillasPorIngreso = basePacientes > 0 ? Number((totalSesiones / basePacientes).toFixed(2)) : 0;
 
     return {
       totalSesiones,
@@ -141,6 +143,10 @@ export class ConsultorioService {
       promedioSegundos,
       asientoTop,
       entradasQr,
+      qrPacientes,
+      qrStaff,
+      manualApp,
+      sillasPorIngreso,
       demoraAlta: promedioSegundos > 900,
     };
   });
@@ -181,7 +187,15 @@ export class ConsultorioService {
       next: (res) => {
         this.historialDisponible.set(true);
         this.cargandoEstadisticas.set(false);
-        this.entradasQrHistoricas.set(Number(res?.total_entradas_qr || 0));
+
+        const totalQr = Number(res?.total_entradas_qr || 0);
+        const qrPac = res?.entradas_qr_paciente !== undefined ? Number(res.entradas_qr_paciente) : totalQr;
+        const qrStf = Number(res?.entradas_qr_staff || 0);
+        const manApp = Number(res?.aperturas_manual_app || 0);
+
+        this.entradasQrPacienteHist.set(qrPac);
+        this.entradasQrStaffHist.set(qrStf);
+        this.aperturasManualAppHist.set(manApp);
 
         if (Array.isArray(res?.asientos)) {
           const totalUsos =
@@ -217,6 +231,7 @@ export class ConsultorioService {
         }
       },
       error: () => {
+        this.cargandoEstadisticas.set(false);
         this.esp32EnLinea.set(false);
       },
     });
@@ -263,10 +278,13 @@ export class ConsultorioService {
       return { ok: false, mensaje: 'Código QR vacío.' };
     }
 
+    const esStaff = limpio.startsWith('DENTISSA-STAFF:');
+    const catRechazo: CategoriaAuditoria = esStaff ? 'QR_STAFF' : 'QR_PACIENTE';
+
     const vigencia = this.validarVigenciaCredencialQr(limpio);
     if (!vigencia.valido) {
       const motivo = vigencia.motivo || 'Código QR expirado o inválido.';
-      this.registrarAuditoria('Lector QR Puerta', `QR rechazado localmente (${motivo})`, 'AUTOMATICO');
+      this.registrarAuditoria('Lector QR Puerta', `QR rechazado (${motivo})`, 'AUTOMATICO', catRechazo);
       return { ok: false, mensaje: motivo };
     }
 
@@ -277,21 +295,23 @@ export class ConsultorioService {
 
       if (!res?.ok) {
         const msg = res?.mensaje || 'Código QR no válido en la base de datos.';
-        this.registrarAuditoria('Lector QR Puerta', `Acceso denegado (${limpio})`, 'AUTOMATICO');
+        this.registrarAuditoria('Lector QR Puerta', `Acceso denegado (${limpio})`, 'AUTOMATICO', catRechazo);
         return { ok: false, mensaje: msg };
       }
 
       const nombre = res.nombre || limpio;
-      const tipo: 'PACIENTE' | 'PERSONAL' = res.tipo === 'PERSONAL' ? 'PERSONAL' : 'PACIENTE';
+      const tipo: 'PACIENTE' | 'PERSONAL' =
+        res.tipo === 'PERSONAL' || esStaff ? 'PERSONAL' : 'PACIENTE';
+      const categoriaOk: CategoriaAuditoria = tipo === 'PERSONAL' ? 'QR_STAFF' : 'QR_PACIENTE';
 
       this.puertaAbierta.set(true);
-      this.entradasQrHoyBackend.update((v) => v + 1);
-      if (this.rangoEstadistica() !== 'hoy') {
-        this.entradasQrHistoricas.update((v) => v + 1);
-      }
-
-      if (tipo === 'PACIENTE' && this.aforoActual() < this.capacidadMaxima) {
-        this.aforoActual.update((v) => v + 1);
+      if (tipo === 'PERSONAL') {
+        this.entradasQrStaffHoy.update((v) => v + 1);
+      } else {
+        this.entradasQrPacienteHoy.update((v) => v + 1);
+        if (this.aforoActual() < this.capacidadMaxima) {
+          this.aforoActual.update((v) => v + 1);
+        }
       }
 
       this.llegadasQr.update((lista) => [
@@ -302,8 +322,9 @@ export class ConsultorioService {
       this.recalcularAutomatizacion();
       this.registrarAuditoria(
         'Puerta Servomotor',
-        `Acceso QR válido: ${nombre} (${limpio})`,
-        'AUTOMATICO'
+        `Acceso ${tipo === 'PERSONAL' ? 'QR Staff' : 'QR Paciente'}: ${nombre}`,
+        'AUTOMATICO',
+        categoriaOk
       );
 
       if (this.puertaTimer) clearTimeout(this.puertaTimer);
@@ -315,7 +336,7 @@ export class ConsultorioService {
       return { ok: true, mensaje: res.mensaje || `Puerta abierta para ${nombre}` };
     } catch (err: any) {
       const msg = err?.error?.mensaje || 'Código QR no registrado en la base de datos.';
-      this.registrarAuditoria('Lector QR Puerta', `QR rechazado: ${limpio}`, 'AUTOMATICO');
+      this.registrarAuditoria('Lector QR Puerta', `QR rechazado: ${limpio}`, 'AUTOMATICO', catRechazo);
       return { ok: false, mensaje: msg };
     }
   }
@@ -341,8 +362,16 @@ export class ConsultorioService {
         const online = res?.esp32_en_linea !== undefined ? Boolean(res.esp32_en_linea) : true;
         this.esp32EnLinea.set(online);
 
-        if (res?.entradas_qr_hoy !== undefined) {
-          this.entradasQrHoyBackend.set(Number(res.entradas_qr_hoy));
+        if (res?.entradas_qr_paciente_hoy !== undefined) {
+          this.entradasQrPacienteHoy.set(Number(res.entradas_qr_paciente_hoy));
+        } else if (res?.entradas_qr_hoy !== undefined) {
+          this.entradasQrPacienteHoy.set(Number(res.entradas_qr_hoy));
+        }
+        if (res?.entradas_qr_staff_hoy !== undefined) {
+          this.entradasQrStaffHoy.set(Number(res.entradas_qr_staff_hoy));
+        }
+        if (res?.aperturas_manual_app_hoy !== undefined) {
+          this.aperturasManualAppHoy.set(Number(res.aperturas_manual_app_hoy));
         }
 
         if (Array.isArray(res.asientos)) {
@@ -356,16 +385,29 @@ export class ConsultorioService {
 
               if (!a.ocupado && ocupadoAhora) {
                 this.inicioOcupacionMs.set(a.numero, ahora);
+                this.registrarAuditoria(
+                  `Silla #${a.numero} (${a.hilera})`,
+                  'Asiento ocupado (sensor IR)',
+                  'AUTOMATICO',
+                  'SENSORES'
+                );
               } else if (a.ocupado && !ocupadoAhora) {
                 const inicio = this.inicioOcupacionMs.get(a.numero);
+                let duracion = 0;
                 if (inicio) {
-                  const duracion = Math.max(1, Math.floor((ahora - inicio) / 1000));
+                  duracion = Math.max(1, Math.floor((ahora - inicio) / 1000));
                   this.segundosAcumulados.update((prev) => ({
                     ...prev,
                     [a.numero]: (prev[a.numero] || 0) + duracion,
                   }));
                   this.inicioOcupacionMs.delete(a.numero);
                 }
+                this.registrarAuditoria(
+                  `Silla #${a.numero} (${a.hilera})`,
+                  `Asiento liberado (${duracion}s)`,
+                  'AUTOMATICO',
+                  'SENSORES'
+                );
               }
 
               if (a.ocupado !== ocupadoAhora) {
@@ -441,7 +483,12 @@ export class ConsultorioService {
     );
 
     const vent = this.ventiladores().find((v) => v.id === id);
-    this.registrarAuditoria(vent?.nombre || id, `Modo ${nuevoModo}`, 'MANUAL');
+    this.registrarAuditoria(
+      vent?.nombre || id,
+      `Cambio a modo ${nuevoModo}`,
+      nuevoModo === 'AUTO' ? 'AUTOMATICO' : 'MANUAL',
+      nuevoModo === 'AUTO' ? 'SENSORES' : 'APP_MANUAL'
+    );
     this.enviarComandoActuador(id, nuevoModo, estadoEncendido);
 
     if (programarRetornoAuto && nuevoModo !== 'AUTO') {
@@ -493,7 +540,7 @@ export class ConsultorioService {
 
   apagarTodo(): void {
     this.ventiladores().forEach((v) => this.cambiarModoActuador(v.id, 'MANUAL_OFF', false));
-    this.registrarAuditoria('Sala Completa', 'Apagado general de ventiladores', 'MANUAL');
+    this.registrarAuditoria('Sala Completa', 'Apagado general de ventiladores', 'MANUAL', 'APP_MANUAL');
   }
 
   private enviarComandoActuador(dispositivo: DispositivoId, modo: ModoControl, encendido: boolean): void {
@@ -520,11 +567,12 @@ export class ConsultorioService {
     if (this.puertaTimer) clearTimeout(this.puertaTimer);
 
     if (abrir) {
+      this.aperturasManualAppHoy.update((v) => v + 1);
       this.http.post(`${this.apiIotUrl}/puerta/abrir`, { codigo_qr: 'MANUAL_APP' }).subscribe({
         error: () => {},
       });
       this.recalcularAutomatizacion();
-      this.registrarAuditoria('Puerta Servomotor', 'Apertura manual desde app', 'MANUAL');
+      this.registrarAuditoria('Puerta Servomotor', 'Apertura manual desde app', 'MANUAL', 'APP_MANUAL');
 
       this.puertaTimer = setTimeout(() => {
         this.puertaAbierta.set(false);
@@ -532,7 +580,7 @@ export class ConsultorioService {
       }, 3000);
     } else {
       this.recalcularAutomatizacion();
-      this.registrarAuditoria('Puerta Servomotor', 'Cierre manual desde app', 'MANUAL');
+      this.registrarAuditoria('Puerta Servomotor', 'Cierre manual desde app', 'MANUAL', 'APP_MANUAL');
     }
   }
 
@@ -552,19 +600,26 @@ export class ConsultorioService {
     this.ultimaActualizacion.set(new Date());
   }
 
-  private registrarAuditoria(dispositivo: string, accion: string, origen: OrigenMovimiento): void {
+  private registrarAuditoria(
+    dispositivo: string,
+    accion: string,
+    origen: OrigenMovimiento,
+    categoria: CategoriaAuditoria
+  ): void {
     const user = this.auth.usuarioActual();
     this.auditoria.update((lista) => [
       {
         id: this.seqId++,
         usuarioNombre: origen === 'AUTOMATICO' ? 'Sistema IoT' : user?.nombre || 'Personal',
         rol: user?.rol || 'super_admin',
+        rol_etiqueta: user?.rol_etiqueta,
         dispositivo,
         accion,
         origen,
+        categoria,
         fechaHora: new Date(),
       },
-      ...lista.slice(0, 29),
+      ...lista.slice(0, 99),
     ]);
   }
 }

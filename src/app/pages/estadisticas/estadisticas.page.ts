@@ -1,0 +1,549 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { IonContent, IonIcon } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { barChartOutline, documentTextOutline, downloadOutline, funnelOutline } from 'ionicons/icons';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import { AppHeaderComponent } from '../../components/app-header/app-header.component';
+import { UserSummaryCardComponent } from '../../components/user-summary-card/user-summary-card.component';
+import { ConsultorioService, RangoEstadistica } from '../../core/services/consultorio.service';
+
+@Component({
+  selector: 'app-estadisticas',
+  standalone: true,
+  imports: [IonContent, IonIcon, AppHeaderComponent, UserSummaryCardComponent],
+  template: `
+    <app-header titulo="Dentissa • Estadísticas"></app-header>
+
+    <ion-content class="page-content">
+      <div class="main-container">
+        <app-user-summary-card></app-user-summary-card>
+
+        <div class="card-box">
+          <div class="card-header-flex">
+            <div class="card-title">
+              <ion-icon name="bar-chart-outline"></ion-icon>
+              <span>Métricas de Sala ({{ etiquetaPeriodo() }})</span>
+            </div>
+            <div class="export-group">
+              <button type="button" class="pdf-btn" (click)="exportarPdf()">
+                <ion-icon name="document-text-outline"></ion-icon>
+                PDF
+              </button>
+              <button type="button" class="csv-btn" (click)="exportarCsv()">
+                <ion-icon name="download-outline"></ion-icon>
+                CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- FILTRO DE PERIODO -->
+          <div class="periodo-bar">
+            <button
+              type="button"
+              class="p-btn"
+              [class.p-sel]="consultorio.rangoEstadistica() === 'hoy'"
+              (click)="seleccionarPeriodo('hoy')"
+            >Hoy</button>
+            <button
+              type="button"
+              class="p-btn"
+              [class.p-sel]="consultorio.rangoEstadistica() === 'semana'"
+              (click)="seleccionarPeriodo('semana')"
+            >Semana</button>
+            <button
+              type="button"
+              class="p-btn"
+              [class.p-sel]="consultorio.rangoEstadistica() === 'mes'"
+              (click)="seleccionarPeriodo('mes')"
+            >Mes</button>
+            <button
+              type="button"
+              class="p-btn"
+              [class.p-sel]="consultorio.rangoEstadistica() === 'anio'"
+              (click)="seleccionarPeriodo('anio')"
+            >Año</button>
+          </div>
+
+          <!-- FILTROS ADICIONALES: MES / AÑO Y HILERA -->
+          <div class="fecha-filtros-row">
+            @if (consultorio.rangoEstadistica() === 'mes') {
+              <label class="filtro-label">
+                <span>Mes:</span>
+                <select
+                  class="filtro-select"
+                  [value]="consultorio.mesSeleccionado()"
+                  (change)="onCambiarMes($event)"
+                >
+                  @for (m of mesesLista; track m.valor) {
+                    <option [value]="m.valor" [selected]="m.valor === consultorio.mesSeleccionado()">
+                      {{ m.nombre }}
+                    </option>
+                  }
+                </select>
+              </label>
+            }
+
+            @if (consultorio.rangoEstadistica() === 'mes' || consultorio.rangoEstadistica() === 'anio') {
+              <label class="filtro-label">
+                <span>Año:</span>
+                <select
+                  class="filtro-select"
+                  [value]="consultorio.anioSeleccionado()"
+                  (change)="onCambiarAnio($event)"
+                >
+                  @for (y of aniosLista; track y) {
+                    <option [value]="y" [selected]="y === consultorio.anioSeleccionado()">
+                      {{ y }}
+                    </option>
+                  }
+                </select>
+              </label>
+            }
+
+            <label class="filtro-label">
+              <ion-icon name="funnel-outline"></ion-icon>
+              <span>Hilera:</span>
+              <select
+                class="filtro-select"
+                [value]="filtroHilera()"
+                (change)="onCambiarHilera($event)"
+              >
+                <option value="TODAS">Todas (6 sillas)</option>
+                <option value="IZQUIERDA">Izquierda (1–3)</option>
+                <option value="DERECHA">Derecha (4–6)</option>
+              </select>
+            </label>
+          </div>
+
+          <!-- KPIS PRINCIPALES DE ESPERA Y VINCULACIÓN -->
+          <div class="kpi-grid">
+            <div class="kpi-item">
+              <div class="kpi-val">{{ formatearDuracion(consultorio.resumenEstadisticas().promedioSegundos) }}</div>
+              <div class="kpi-lbl">Espera Promedio</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-val">{{ consultorio.resumenEstadisticas().asientoTop }}</div>
+              <div class="kpi-lbl">Más Utilizada</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-val">{{ consultorio.resumenEstadisticas().totalSesiones }}</div>
+              <div class="kpi-lbl">Sesiones en Silla</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-val">{{ consultorio.resumenEstadisticas().sillasPorIngreso }}</div>
+              <div class="kpi-lbl">Sillas / Ingreso</div>
+            </div>
+          </div>
+
+          <!-- DESGLOSE DE APERTURAS DE PUERTA (PREPARADO PARA BD) -->
+          <div class="sub-section-title">Desglose de Accesos en Puerta</div>
+          <div class="kpi-grid-3">
+            <div class="kpi-mini">
+              <div class="kpi-mini-val">{{ consultorio.resumenEstadisticas().qrPacientes }}</div>
+              <div class="kpi-mini-lbl">QR Pacientes</div>
+            </div>
+            <div class="kpi-mini">
+              <div class="kpi-mini-val">{{ consultorio.resumenEstadisticas().qrStaff }}</div>
+              <div class="kpi-mini-lbl">QR Staff</div>
+            </div>
+            <div class="kpi-mini">
+              <div class="kpi-mini-val">{{ consultorio.resumenEstadisticas().manualApp }}</div>
+              <div class="kpi-mini-lbl">Apertura App</div>
+            </div>
+          </div>
+
+          @if (consultorio.resumenEstadisticas().demoraAlta) {
+            <div class="alerta-demora">
+              Tiempo promedio en sala superior a 15 minutos.
+            </div>
+          }
+
+          <div class="sub-section-title">Ocupación por Asiento</div>
+          @for (st of asientosFiltrados(); track st.numero) {
+            <div class="stat-row">
+              <div class="stat-head">
+                <span>
+                  Asiento #{{ st.numero }} ({{ st.hilera }})
+                  @if (st.ocupadoAhora && consultorio.rangoEstadistica() === 'hoy') {
+                    <span class="live-badge">EN USO</span>
+                  }
+                </span>
+                <span>
+                  {{ st.vecesUsado }} {{ st.vecesUsado === 1 ? 'uso' : 'usos' }} •
+                  <strong>{{ formatearDuracion(st.tiempoTotalSegundos) }}</strong> ({{ st.porcentajeUso }}%)
+                </span>
+              </div>
+              <div class="bar-bg">
+                <div class="bar-fill" [style.width.%]="st.porcentajeUso"></div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </ion-content>
+  `,
+  styles: [
+    `
+      .page-content {
+        --background: #F9F7F4;
+        --padding-start: 14px;
+        --padding-end: 14px;
+        --padding-top: 14px;
+        --padding-bottom: 24px;
+      }
+      .main-container {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+      .card-box {
+        background: #FFFFFF;
+        border: 1px solid #EFEBE9;
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 2px 10px rgba(30, 30, 30, 0.03);
+        margin-bottom: 14px;
+      }
+      .card-header-flex {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .card-title {
+        font-size: 0.94rem;
+        font-weight: 800;
+        color: #1E1E1E;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .export-group {
+        display: flex;
+        gap: 6px;
+      }
+      .pdf-btn,
+      .csv-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        padding: 6px 10px;
+        border-radius: 9px;
+        cursor: pointer;
+      }
+      .pdf-btn {
+        background: #B01E53;
+        border: 1px solid #B01E53;
+        color: #FFFFFF;
+      }
+      .csv-btn {
+        background: #F7E6EA;
+        border: 1px solid #E5C2CC;
+        color: #B01E53;
+      }
+      .periodo-bar {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+      .p-btn {
+        padding: 7px 6px;
+        border-radius: 9px;
+        border: 1px solid #d9b6bd;
+        background: #ffffff;
+        color: #6f5c60;
+        font-size: 0.74rem;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .p-btn.p-sel {
+        background: #B01E53;
+        border-color: #B01E53;
+        color: #ffffff;
+      }
+      .fecha-filtros-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 12px;
+        padding: 8px 10px;
+        background: #F9F7F4;
+        border: 1px solid #EFEBE9;
+        border-radius: 10px;
+      }
+      .filtro-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: #6f5c60;
+        flex: 1;
+        min-width: 140px;
+      }
+      .filtro-select {
+        flex: 1;
+        padding: 6px 8px;
+        border-radius: 8px;
+        border: 1px solid #d9b6bd;
+        background: #ffffff;
+        color: #1E1E1E;
+        font-size: 0.76rem;
+        font-weight: 700;
+        outline: none;
+      }
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .kpi-item {
+        background: #F7E6EA;
+        border: 1px solid #EED5DC;
+        border-radius: 12px;
+        padding: 10px 8px;
+        text-align: center;
+      }
+      .kpi-val {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #B01E53;
+      }
+      .kpi-lbl {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #6f5c60;
+      }
+      .sub-section-title {
+        font-size: 0.74rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #6f5c60;
+        margin: 12px 0 8px;
+      }
+      .kpi-grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .kpi-mini {
+        background: #F9F7F4;
+        border: 1px solid #EFEBE9;
+        border-radius: 10px;
+        padding: 8px 6px;
+        text-align: center;
+      }
+      .kpi-mini-val {
+        font-size: 0.96rem;
+        font-weight: 800;
+        color: #1E1E1E;
+      }
+      .kpi-mini-lbl {
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: #6f5c60;
+      }
+      .alerta-demora {
+        background: #fff3cd;
+        border: 1px solid #ffe69c;
+        color: #856404;
+        padding: 8px 10px;
+        border-radius: 9px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        margin-bottom: 12px;
+        text-align: center;
+      }
+      .stat-row {
+        margin-bottom: 10px;
+      }
+      .stat-head {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #1E1E1E;
+        margin-bottom: 4px;
+      }
+      .live-badge {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 1px 6px;
+        border-radius: 6px;
+        background: #e6f9ee;
+        color: #167940;
+        font-size: 0.64rem;
+        font-weight: 800;
+      }
+      .bar-bg {
+        height: 9px;
+        background: #f3e2e5;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        height: 100%;
+        background: #B01E53;
+        border-radius: 6px;
+      }
+    `,
+  ],
+})
+export class EstadisticasPage {
+  consultorio = inject(ConsultorioService);
+  filtroHilera = signal<'TODAS' | 'IZQUIERDA' | 'DERECHA'>('TODAS');
+
+  readonly mesesLista = [
+    { valor: 1, nombre: 'Enero' },
+    { valor: 2, nombre: 'Febrero' },
+    { valor: 3, nombre: 'Marzo' },
+    { valor: 4, nombre: 'Abril' },
+    { valor: 5, nombre: 'Mayo' },
+    { valor: 6, nombre: 'Junio' },
+    { valor: 7, nombre: 'Julio' },
+    { valor: 8, nombre: 'Agosto' },
+    { valor: 9, nombre: 'Septiembre' },
+    { valor: 10, nombre: 'Octubre' },
+    { valor: 11, nombre: 'Noviembre' },
+    { valor: 12, nombre: 'Diciembre' },
+  ];
+
+  readonly aniosLista: number[] = (() => {
+    const actual = new Date().getFullYear();
+    return [actual, actual - 1, actual - 2, actual - 3];
+  })();
+
+  asientosFiltrados = computed(() => {
+    const hilera = this.filtroHilera();
+    const lista = this.consultorio.estadisticasAsientos();
+    if (hilera === 'TODAS') return lista;
+    return lista.filter((a) => a.hilera === hilera);
+  });
+
+  constructor() {
+    addIcons({ barChartOutline, documentTextOutline, downloadOutline, funnelOutline });
+  }
+
+  seleccionarPeriodo(rango: RangoEstadistica): void {
+    this.consultorio.cambiarRangoEstadisticas(rango);
+  }
+
+  onCambiarMes(ev: Event): void {
+    const mes = Number((ev.target as HTMLSelectElement).value);
+    this.consultorio.cambiarMesAnioEstadisticas(mes, this.consultorio.anioSeleccionado());
+  }
+
+  onCambiarAnio(ev: Event): void {
+    const anio = Number((ev.target as HTMLSelectElement).value);
+    this.consultorio.cambiarMesAnioEstadisticas(this.consultorio.mesSeleccionado(), anio);
+  }
+
+  onCambiarHilera(ev: Event): void {
+    const val = (ev.target as HTMLSelectElement).value as 'TODAS' | 'IZQUIERDA' | 'DERECHA';
+    this.filtroHilera.set(val);
+  }
+
+  etiquetaPeriodo(): string {
+    const r = this.consultorio.rangoEstadistica();
+    const anio = this.consultorio.anioSeleccionado();
+    if (r === 'semana') return 'Últimos 7 días';
+    if (r === 'mes') {
+      const m = this.mesesLista.find((x) => x.valor === this.consultorio.mesSeleccionado())?.nombre || '';
+      return `${m} ${anio}`;
+    }
+    if (r === 'anio') return `Año ${anio}`;
+    return 'Hoy';
+  }
+
+  formatearDuracion(segundos: number): string {
+    if (!segundos || segundos <= 0) return '0s';
+    const mins = Math.floor(segundos / 60);
+    const segs = segundos % 60;
+    if (mins === 0) return `${segs}s`;
+    return `${mins}m ${segs}s`;
+  }
+
+  exportarPdf(): void {
+    const doc = new jsPDF();
+    const resumen = this.consultorio.resumenEstadisticas();
+    const periodo = this.etiquetaPeriodo();
+
+    doc.setFillColor(176, 30, 83);
+    doc.rect(0, 0, 210, 26, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(15);
+    doc.text('DENTISSA - Reporte de Estadisticas de Sala', 14, 16);
+
+    doc.setTextColor(40, 40, 40);
+    doc.setFontSize(10);
+    doc.text(`Periodo: ${periodo} | Hilera: ${this.filtroHilera()}`, 14, 34);
+    doc.text(`Generado: ${new Date().toLocaleString('es-MX')}`, 14, 40);
+
+    autoTable(doc, {
+      startY: 46,
+      head: [['Indicador', 'Valor']],
+      body: [
+        ['Espera Promedio en Sala', this.formatearDuracion(resumen.promedioSegundos)],
+        ['Silla Mas Utilizada', resumen.asientoTop],
+        ['Sesiones Totales en Sillas', String(resumen.totalSesiones)],
+        ['Ratio Sillas Ocupadas / Ingreso', String(resumen.sillasPorIngreso)],
+        ['Entradas QR Pacientes', String(resumen.qrPacientes)],
+        ['Entradas QR Staff', String(resumen.qrStaff)],
+        ['Aperturas Manuales desde App', String(resumen.manualApp)],
+      ],
+      headStyles: { fillColor: [176, 30, 83] },
+    });
+
+    const finalY = (doc as any).lastAutoTable?.finalY || 110;
+    autoTable(doc, {
+      startY: finalY + 8,
+      head: [['Asiento', 'Hilera', 'Usos', 'Tiempo Total', 'Participacion']],
+      body: this.asientosFiltrados().map((s) => [
+        `Silla #${s.numero}`,
+        s.hilera,
+        String(s.vecesUsado),
+        this.formatearDuracion(s.tiempoTotalSegundos),
+        `${s.porcentajeUso}%`,
+      ]),
+      headStyles: { fillColor: [176, 30, 83] },
+    });
+
+    doc.save(`dentissa-estadisticas-${new Date().toISOString().slice(0, 10)}.pdf`);
+  }
+
+  exportarCsv(): void {
+    const r = this.consultorio.rangoEstadistica();
+    const sufijo =
+      r === 'mes'
+        ? `mes-${this.consultorio.mesSeleccionado()}-${this.consultorio.anioSeleccionado()}`
+        : r === 'anio'
+          ? `anio-${this.consultorio.anioSeleccionado()}`
+          : `${r}-${new Date().toISOString().slice(0, 10)}`;
+
+    const filas = [
+      ['Asiento', 'Hilera', 'Veces Usado', 'Tiempo Total (seg)', 'Porcentaje Uso (%)'],
+      ...this.asientosFiltrados().map((s) => [
+        `Silla #${s.numero}`,
+        s.hilera,
+        s.vecesUsado,
+        s.tiempoTotalSegundos,
+        `${s.porcentajeUso}%`,
+      ]),
+    ];
+    const csv = filas.map((f) => f.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `estadisticas-${sufijo}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+}
