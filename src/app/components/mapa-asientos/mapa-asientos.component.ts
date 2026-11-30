@@ -18,24 +18,24 @@ import { DispositivoId } from '../../models/consultorio.model';
   imports: [IonIcon],
   template: `
     <div class="consultorio-plano">
-      <!-- BARRA SUPERIOR DEL PLANO: PUERTA PRINCIPAL -->
+      <!-- CONTROL SUPERIOR: PUERTA -->
       <div class="top-infra-bar">
         <button
           type="button"
-          class="infra-chip"
+          class="control-chip"
           [class.puerta-abierta]="consultorio.puertaAbierta()"
           (click)="tocarPuerta()"
         >
           <ion-icon [name]="consultorio.puertaAbierta() ? 'lock-open-outline' : 'lock-closed-outline'"></ion-icon>
-          <span>Puerta: <strong>{{ consultorio.puertaAbierta() ? 'ABIERTA' : 'CERRADA' }}</strong></span>
+          <span>Puerta • <strong>{{ consultorio.puertaAbierta() ? 'Abierta' : 'Cerrada' }}</strong></span>
         </button>
       </div>
 
-      <!-- DISTRIBUCIÓN DE LA SALA -->
+      <!-- DISTRIBUCIÓN DE SALA -->
       <div class="sala-grid">
-        <!-- HILERA IZQUIERDA -->
+        <!-- COLUMNA IZQUIERDA -->
         <div class="hilera-col">
-          <div class="hilera-label">Hilera Izquierda</div>
+          <div class="hilera-label">Izquierda</div>
 
           <button
             type="button"
@@ -55,7 +55,7 @@ import { DispositivoId } from '../../models/consultorio.model';
               <ion-icon [name]="asiento.ocupado ? 'person' : 'person-outline'"></ion-icon>
               <div class="seat-text">
                 <strong>Silla #{{ asiento.numero }}</strong>
-                <span>{{ asiento.ocupado ? 'Ocupada (IR)' : 'Disponible' }}</span>
+                <span>{{ asiento.ocupado ? 'Ocupada' : 'Libre' }}</span>
               </div>
             </div>
           }
@@ -74,17 +74,16 @@ import { DispositivoId } from '../../models/consultorio.model';
           </button>
         </div>
 
-        <!-- PASILLO CENTRAL -->
-        <div class="pasillo-col">
-          <div class="puerta-tag">ACCESO</div>
+        <!-- PASILLO CENTRAL LIMPIO -->
+        <div class="pasillo-col" aria-hidden="true">
           <div class="pasillo-line"></div>
           <div class="pasillo-text">PASILLO</div>
           <div class="pasillo-line"></div>
         </div>
 
-        <!-- HILERA DERECHA -->
+        <!-- COLUMNA DERECHA -->
         <div class="hilera-col">
-          <div class="hilera-label">Hilera Derecha</div>
+          <div class="hilera-label">Derecha</div>
 
           <button
             type="button"
@@ -104,7 +103,7 @@ import { DispositivoId } from '../../models/consultorio.model';
               <ion-icon [name]="asiento.ocupado ? 'person' : 'person-outline'"></ion-icon>
               <div class="seat-text">
                 <strong>Silla #{{ asiento.numero }}</strong>
-                <span>{{ asiento.ocupado ? 'Ocupada (IR)' : 'Disponible' }}</span>
+                <span>{{ asiento.ocupado ? 'Ocupada' : 'Libre' }}</span>
               </div>
             </div>
           }
@@ -138,31 +137,33 @@ import { DispositivoId } from '../../models/consultorio.model';
         grid-template-columns: 1fr;
         margin-bottom: 12px;
       }
-      .infra-chip {
+      .control-chip {
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
         padding: 10px 12px;
         border-radius: 10px;
-        border: 1px solid #EFEBE9;
-        background: #F9F7F4;
-        color: #5C5552;
-        font-size: 0.8rem;
+        border: 1.5px solid #D9B6BD;
+        background: #FFF9FA;
+        color: #5C4E52;
+        font-size: 0.82rem;
+        font-weight: 600;
         cursor: pointer;
-        transition: transform 0.15s ease;
+        box-shadow: 0 1px 4px rgba(176, 30, 83, 0.06);
+        transition: transform 0.15s ease, background 0.15s ease;
       }
-      .infra-chip:active {
+      .control-chip:active {
         transform: scale(0.98);
       }
       .puerta-abierta {
         background: #E8F5E9;
-        border-color: #A5D6A7;
+        border-color: #66BB6A;
         color: #2E7D32;
       }
       .sala-grid {
         display: grid;
-        grid-template-columns: 1fr 44px 1fr;
+        grid-template-columns: 1fr 28px 1fr;
         gap: 8px;
         align-items: stretch;
       }
@@ -173,34 +174,35 @@ import { DispositivoId } from '../../models/consultorio.model';
       }
       .hilera-label {
         text-align: center;
-        font-size: 0.7rem;
+        font-size: 0.68rem;
         font-weight: 800;
-        color: #6E6663;
+        color: #8C7C80;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.05em;
       }
       .fan-btn {
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
-        padding: 8px 6px;
+        padding: 9px 8px;
         border-radius: 10px;
-        background: #F9F7F4;
-        border: 1px solid #EFEBE9;
-        color: #6E6663;
-        font-size: 0.75rem;
-        font-weight: 700;
+        background: #FFF9FA;
+        border: 1.5px solid #D9B6BD;
+        color: #5C4E52;
+        font-size: 0.76rem;
+        font-weight: 800;
         cursor: pointer;
+        box-shadow: 0 1px 4px rgba(176, 30, 83, 0.05);
         transition: all 0.15s ease;
       }
       .fan-btn:active {
         transform: scale(0.97);
       }
       .fan-on {
-        background: #F7E6EA;
-        border-color: #E5C2CC;
-        color: #B01E53;
+        background: #B01E53;
+        border-color: #B01E53;
+        color: #FFFFFF;
       }
       .spin {
         animation: girar 1.3s linear infinite;
@@ -213,13 +215,14 @@ import { DispositivoId } from '../../models/consultorio.model';
         display: flex;
         align-items: center;
         gap: 10px;
-        padding: 11px 10px;
+        padding: 10px 11px;
         border-radius: 11px;
-        border: 1px solid #EFEBE9;
-        background: #FFFFFF;
+        border: 1px dashed #E2DBD8;
+        background: #FAFAFA;
+        user-select: none;
       }
       .seat-card ion-icon {
-        font-size: 1.35rem;
+        font-size: 1.25rem;
         color: #43A047;
         flex-shrink: 0;
       }
@@ -234,10 +237,11 @@ import { DispositivoId } from '../../models/consultorio.model';
       }
       .seat-text span {
         font-size: 0.7rem;
-        font-weight: 600;
+        font-weight: 700;
         color: #43A047;
       }
       .seat-occupied {
+        border-style: solid;
         border-color: #E5C2CC;
         background: #F7E6EA;
       }
@@ -252,16 +256,7 @@ import { DispositivoId } from '../../models/consultorio.model';
         flex-direction: column;
         align-items: center;
         justify-content: space-between;
-        padding: 4px 0;
-      }
-      .puerta-tag {
-        font-size: 0.56rem;
-        font-weight: 800;
-        background: #F9F7F4;
-        border: 1px solid #EFEBE9;
-        color: #A0A0A0;
-        padding: 3px 5px;
-        border-radius: 6px;
+        padding: 18px 0 4px;
       }
       .pasillo-line {
         width: 1.5px;
@@ -278,10 +273,10 @@ import { DispositivoId } from '../../models/consultorio.model';
       .pasillo-text {
         writing-mode: vertical-rl;
         transform: rotate(180deg);
-        font-size: 0.62rem;
+        font-size: 0.58rem;
         font-weight: 800;
         letter-spacing: 2px;
-        color: #A0A0A0;
+        color: #B0A8A5;
       }
     `,
   ],

@@ -18,7 +18,7 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
     MapaAsientosComponent,
   ],
   template: `
-    <app-header titulo="Dentissa • Sala de Espera"></app-header>
+    <app-header titulo="Dentissa • Sala"></app-header>
 
     <ion-content class="sala-content">
       <div class="main-container">
@@ -26,12 +26,15 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
 
         <div class="card-box">
           <div class="card-header-flex">
-            <div class="card-title">Sala de Espera</div>
+            <div>
+              <div class="card-title">Control de Sala</div>
+              <div class="card-sub">Toca puerta o ventiladores • Sillas solo lectura</div>
+            </div>
             <button
               type="button"
               class="reset-auto-btn"
               [disabled]="!hayAlgoEncendido()"
-              [style.opacity]="hayAlgoEncendido() ? '1' : '0.45'"
+              [style.opacity]="hayAlgoEncendido() ? '1' : '0.4'"
               (click)="consultorio.apagarTodo()"
             >
               <ion-icon name="power-outline"></ion-icon>
@@ -68,12 +71,19 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 10px;
+        gap: 8px;
+        margin-bottom: 12px;
       }
       .card-title {
-        font-size: 0.94rem;
+        font-size: 0.96rem;
         font-weight: 800;
         color: #1E1E1E;
+      }
+      .card-sub {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: #7A6C70;
+        margin-top: 2px;
       }
       .reset-auto-btn {
         display: inline-flex;
@@ -84,7 +94,7 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
         color: #D32F2F;
         font-size: 0.72rem;
         font-weight: 800;
-        padding: 5px 11px;
+        padding: 6px 11px;
         border-radius: 9px;
         cursor: pointer;
       }
