@@ -28,7 +28,7 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
           <div class="card-header-flex">
             <div>
               <div class="card-title">Control de la sala</div>
-              <div class="card-sub">Toca la puerta o un ventilador para controlarlos.</div>
+              <div class="card-sub">Toca puerta o ventiladores</div>
             </div>
             <button
               type="button"
@@ -50,10 +50,10 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
     `
       .sala-content {
         --background: var(--d-cream);
-        --padding-start: 16px;
-        --padding-end: 16px;
-        --padding-top: 14px;
-        --padding-bottom: 24px;
+        --padding-start: 14px;
+        --padding-end: 14px;
+        --padding-top: 10px;
+        --padding-bottom: 12px;
       }
       .main-container {
         max-width: 960px;
@@ -62,31 +62,30 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
       .card-box {
         background: #FFFFFF;
         border: 1px solid var(--d-line);
-        border-radius: 24px;
-        padding: 20px;
+        border-radius: 20px;
+        padding: 14px;
         box-shadow: var(--d-sombra);
-        margin-bottom: 14px;
+        margin-bottom: 8px;
       }
       .card-header-flex {
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 8px;
-        margin-bottom: 12px;
+        margin-bottom: 10px;
       }
       .card-title {
-        font-size: 1.3125rem;
+        font-size: 1.125rem;
         font-weight: 500;
         color: var(--d-ink);
         font-family: var(--d-serif);
-        letter-spacing: -0.01em;
-        line-height: 1.25;
+        line-height: 1.2;
       }
       .card-sub {
-        font-size: 0.8125rem;
+        font-size: 0.75rem;
         font-weight: 400;
         color: var(--d-muted);
-        margin-top: 2px;
+        margin-top: 1px;
       }
       .reset-auto-btn {
         display: inline-flex;
@@ -95,12 +94,12 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
         background: #fff;
         border: 1px solid var(--d-line);
         color: var(--d-ink);
-        font-size: 0.8125rem;
+        font-size: 0.75rem;
         font-weight: 600;
-        padding: 8px 16px;
+        padding: 6px 12px;
         border-radius: 999px;
         cursor: pointer;
-        min-height: 44px;
+        min-height: 34px;
         white-space: nowrap;
       }
     `,

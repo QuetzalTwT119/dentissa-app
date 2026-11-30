@@ -24,13 +24,11 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
           } @else {
             <div class="avatar-circle">{{ inicialesUsuario() }}</div>
           }
-          <div>
+          <div class="user-info">
             <div class="user-name">{{ auth.usuarioActual()?.nombre || 'Personal Dentissa' }}</div>
-            <div class="badges-row">
-              <div class="role-chip">
-                <ion-icon name="shield-checkmark-outline"></ion-icon>
-                <span>{{ etiquetaRol() }}</span>
-              </div>
+            <div class="role-chip">
+              <ion-icon name="shield-checkmark-outline"></ion-icon>
+              <span>{{ etiquetaRol() }}</span>
             </div>
           </div>
         </div>
@@ -43,12 +41,12 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
 
       <div class="kpi-grid">
         <div class="kpi-item">
-          <div class="kpi-val">{{ ventiladoresActivos() }}/4</div>
-          <div class="kpi-lbl">Ventiladores activos</div>
+          <span class="kpi-val">{{ ventiladoresActivos() }}/4</span>
+          <span class="kpi-lbl">Ventiladores</span>
         </div>
         <div class="kpi-item">
-          <div class="kpi-val">{{ consultorio.citasAtendidasHoy() }}</div>
-          <div class="kpi-lbl">Accesos con QR hoy</div>
+          <span class="kpi-val">{{ consultorio.citasAtendidasHoy() }}</span>
+          <span class="kpi-lbl">Accesos QR hoy</span>
         </div>
       </div>
     </div>
@@ -58,79 +56,80 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
       .card-box {
         background: #FFFFFF;
         border: 1px solid var(--d-line);
-        border-radius: 24px;
-        padding: 20px;
+        border-radius: 20px;
+        padding: 12px 14px;
         box-shadow: var(--d-sombra);
-        margin-bottom: 14px;
+        margin-bottom: 10px;
       }
       .top-user-row {
         display: flex;
         justify-content: space-between;
-        align-items: flex-start;
+        align-items: center;
         gap: 8px;
-        margin-bottom: 12px;
+        margin-bottom: 10px;
       }
       .user-profile-left {
         display: flex;
         align-items: center;
         gap: 10px;
+        min-width: 0;
+      }
+      .user-info {
+        min-width: 0;
       }
       .avatar-circle {
-        width: 46px;
-        height: 46px;
+        width: 38px;
+        height: 38px;
         border-radius: 999px;
         background: var(--d-brand-50);
         color: var(--d-brand-700);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.9375rem;
+        font-size: 0.875rem;
         font-weight: 600;
         flex-shrink: 0;
       }
       .avatar-img {
-        width: 44px;
-        height: 44px;
+        width: 38px;
+        height: 38px;
         border-radius: 999px;
         object-fit: cover;
         border: 1px solid var(--d-line);
         flex-shrink: 0;
       }
       .user-name {
-        font-size: 1.3125rem;
+        font-size: 1.0625rem;
         font-weight: 500;
         color: var(--d-ink);
         font-family: var(--d-serif);
-        letter-spacing: -0.01em;
-        line-height: 1.25;
-      }
-      .badges-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-top: 4px;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .role-chip {
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        padding: 4px 10px;
+        padding: 2px 8px;
+        margin-top: 3px;
         border-radius: 999px;
         background: var(--d-brand-50);
         color: var(--d-brand-700);
-        font-size: 0.75rem;
+        font-size: 0.7rem;
         font-weight: 600;
       }
       .aforo-badge {
         display: flex;
         align-items: center;
-        gap: 5px;
+        gap: 4px;
         background: var(--d-brand-50);
         border: 1px solid var(--d-line);
         color: var(--d-brand-700);
-        padding: 6px 12px;
+        padding: 5px 10px;
         border-radius: 999px;
-        font-size: 0.8125rem;
+        font-size: 0.75rem;
         font-weight: 600;
         flex-shrink: 0;
         white-space: nowrap;
@@ -143,18 +142,21 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
       .kpi-item {
         background: var(--d-cream);
         border: 1px solid var(--d-line);
-        border-radius: 16px;
-        padding: 14px;
-        text-align: center;
+        border-radius: 12px;
+        padding: 8px 10px;
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 6px;
       }
       .kpi-val {
-        font-size: 1.6875rem;
+        font-size: 1.1875rem;
         font-weight: 500;
         color: var(--d-ink);
         font-family: var(--d-serif);
       }
       .kpi-lbl {
-        font-size: 0.8125rem;
+        font-size: 0.75rem;
         font-weight: 500;
         color: var(--d-muted);
       }
