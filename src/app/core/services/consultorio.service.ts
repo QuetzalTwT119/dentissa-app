@@ -666,7 +666,23 @@ export class ConsultorioService {
           categoria: (item.categoria as CategoriaAuditoria) || 'SENSORES',
           fechaHora: item.fechaHora ? new Date(item.fechaHora) : new Date(),
         }));
-        this.auditoria.set(mapeados);
+        this.auditoria.update((actuales) => {
+          const localesVent = actuales.filter(
+            (loc) =>
+              loc.id < 10000 &&
+              (loc.dispositivo.toLowerCase().includes('ventilador') ||
+                loc.dispositivo.toLowerCase().includes('sala completa')) &&
+              !mapeados.some(
+                (rem) =>
+                  rem.dispositivo === loc.dispositivo &&
+                  rem.accion === loc.accion &&
+                  Math.abs(new Date(rem.fechaHora).getTime() - new Date(loc.fechaHora).getTime()) < 15000
+              )
+          );
+          return [...localesVent, ...mapeados].sort(
+            (a, b) => new Date(b.fechaHora).getTime() - new Date(a.fechaHora).getTime()
+          );
+        });
       },
       error: () => {
         this.cargandoAuditoria.set(false);
