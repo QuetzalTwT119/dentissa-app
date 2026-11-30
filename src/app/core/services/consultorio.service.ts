@@ -296,11 +296,11 @@ export class ConsultorioService {
 
       if (!res?.ok) {
         const msg = res?.mensaje || 'Código QR no válido en la base de datos.';
-        this.registrarAuditoria('Lector QR Puerta', `Acceso denegado (${limpio})`, 'AUTOMATICO', catRechazo);
+        this.registrarAuditoria('Lector QR Puerta', `Acceso denegado (${msg})`, 'AUTOMATICO', catRechazo);
         return { ok: false, mensaje: msg };
       }
 
-      const nombre = res.nombre || limpio;
+      const nombre = res.nombre || 'Paciente';
       const tipo: 'PACIENTE' | 'PERSONAL' =
         res.tipo === 'PERSONAL' || esStaff ? 'PERSONAL' : 'PACIENTE';
       const categoriaOk: CategoriaAuditoria = tipo === 'PERSONAL' ? 'QR_STAFF' : 'QR_PACIENTE';
@@ -316,7 +316,7 @@ export class ConsultorioService {
       }
 
       this.llegadasQr.update((lista) => [
-        { id: this.seqId++, nombre, tipo, codigoQr: limpio, horaLlegada: new Date() },
+        { id: this.seqId++, nombre, tipo, codigoQr: limpio.split(':').slice(0, 2).join(':'), horaLlegada: new Date() },
         ...lista,
       ]);
 
@@ -337,7 +337,7 @@ export class ConsultorioService {
       return { ok: true, mensaje: res.mensaje || `Puerta abierta para ${nombre}` };
     } catch (err: any) {
       const msg = err?.error?.mensaje || 'Código QR no registrado en la base de datos.';
-      this.registrarAuditoria('Lector QR Puerta', `QR rechazado: ${limpio}`, 'AUTOMATICO', catRechazo);
+      this.registrarAuditoria('Lector QR Puerta', `QR rechazado (${msg})`, 'AUTOMATICO', catRechazo);
       return { ok: false, mensaje: msg };
     }
   }
