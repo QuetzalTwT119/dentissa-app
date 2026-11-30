@@ -573,7 +573,7 @@ export class ConsultorioService {
         })),
       })
       .subscribe({
-        next: () => (this.bloqueandoSync = false),
+        next: () => { this.bloqueandoSync = false; this.consultarAuditoriaHistorica(); },
         error: () => (this.bloqueandoSync = false),
       });
   }
