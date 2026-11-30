@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { IonContent, IonIcon, ViewWillEnter } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
@@ -439,7 +439,7 @@ import { ConsultorioService, RangoEstadistica } from '../../core/services/consul
     `,
   ],
 })
-export class EstadisticasPage implements ViewWillEnter {
+export class EstadisticasPage implements OnInit, ViewWillEnter {
   consultorio = inject(ConsultorioService);
   filtroHilera = signal<'TODAS' | 'IZQUIERDA' | 'DERECHA'>('TODAS');
 
@@ -531,6 +531,10 @@ export class EstadisticasPage implements ViewWillEnter {
       funnelOutline,
       informationCircleOutline,
     });
+  }
+
+  ngOnInit(): void {
+    this.consultorio.consultarEstadisticasFiltradas();
   }
 
   ionViewWillEnter(): void {

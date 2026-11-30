@@ -154,6 +154,7 @@ export class ConsultorioService {
   constructor() {
     this.iniciarSincronizacionReal();
     this.consultarAuditoriaHistorica();
+    this.consultarEstadisticasFiltradas();
     this.relojStatsInterval = setInterval(() => {
       if (this.asientosOcupados() > 0 && this.rangoEstadistica() === 'hoy') {
         this.ahoraTick.set(Date.now());
@@ -386,6 +387,7 @@ export class ConsultorioService {
           if (llegadas[0]?.id !== anterior) {
             this.llegadasQr.set(llegadas);
             if (anterior !== undefined && this.auth.esSuperAdmin()) this.consultarAuditoriaHistorica();
+    this.consultarEstadisticasFiltradas();
           }
         }
 
@@ -438,7 +440,7 @@ export class ConsultorioService {
               return {
                 ...a,
                 ocupado: ocupadoAhora,
-                vecesUsado: remoto.vecesUsado ?? a.vecesUsado + incremento,
+                vecesUsado: Math.max(a.vecesUsado, Number(remoto.vecesUsado ?? 0)) + incremento,
               };
             })
           );
