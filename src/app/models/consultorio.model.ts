@@ -11,7 +11,6 @@ export interface UsuarioSesion {
 }
 
 export type DispositivoId =
-  | 'LUCES'
   | 'VENTILADOR_1'
   | 'VENTILADOR_2'
   | 'VENTILADOR_3'

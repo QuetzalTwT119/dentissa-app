@@ -1,4 +1,4 @@
-﻿import { HttpClient } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -65,14 +65,6 @@ export class ConsultorioService {
     { numero: 6, hilera: 'DERECHA', ocupado: false, zonasVentilador: [4], vecesUsado: 0 },
   ]);
 
-  readonly luces = signal<EstadoActuador>({
-    id: 'LUCES',
-    nombre: 'Tira LED Sala',
-    zonaDescripcion: 'Iluminación ambiental y acceso',
-    modo: 'AUTO',
-    encendido: false,
-  });
-
   readonly ventiladores = signal<EstadoActuador[]>([
     { id: 'VENTILADOR_1', nombre: 'Ventilador 1', zonaDescripcion: 'Izq. Frontal (Asientos 1-2)', modo: 'AUTO', encendido: false },
     { id: 'VENTILADOR_2', nombre: 'Ventilador 2', zonaDescripcion: 'Izq. Fondo (Asientos 2-3)', modo: 'AUTO', encendido: false },
@@ -83,7 +75,6 @@ export class ConsultorioService {
   readonly telemetria = computed(() => ({
     capacidadMaxima: this.capacidadMaxima,
     esp32EnLinea: this.esp32EnLinea(),
-    luces: this.luces(),
     ventiladores: this.ventiladores(),
     asientos: this.asientos(),
     puertaAbierta: this.puertaAbierta(),
@@ -308,12 +299,9 @@ export class ConsultorioService {
         ...lista,
       ]);
 
-      if (!this.luces().encendido) {
-        this.cambiarModoActuador('LUCES', 'MANUAL_ON', false);
-      }
       this.recalcularAutomatizacion();
       this.registrarAuditoria(
-        'Puerta Servomotor & LED',
+        'Puerta Servomotor',
         `Acceso QR válido: ${nombre} (${limpio})`,
         'AUTOMATICO'
       );
@@ -381,9 +369,6 @@ export class ConsultorioService {
               }
 
               if (a.ocupado !== ocupadoAhora) {
-                if (!this.luces().encendido) {
-                  this.cambiarModoActuador('LUCES', 'MANUAL_ON', false);
-                }
                 a.zonasVentilador.forEach((z) => {
                   const ventId = (`VENTILADOR_${z}`) as DispositivoId;
                   const vent = this.ventiladores().find((v) => v.id === ventId);
@@ -417,14 +402,6 @@ export class ConsultorioService {
           );
         }
 
-        if (res.luces) {
-          this.luces.update((l) => ({
-            ...l,
-            modo: (res.luces.modo as ModoControl) || l.modo,
-            encendido: Boolean(res.luces.encendido),
-          }));
-        }
-
         this.ultimaActualizacion.set(new Date());
       },
       error: () => {
@@ -434,12 +411,6 @@ export class ConsultorioService {
   }
 
   alternarActuadorConRetornoAuto(id: DispositivoId): void {
-    if (id === 'LUCES') {
-      const siguiente: ModoControl = this.luces().encendido ? 'MANUAL_OFF' : 'MANUAL_ON';
-      this.cambiarModoActuador('LUCES', siguiente, false);
-      return;
-    }
-
     const vent = this.ventiladores().find((v) => v.id === id);
     if (!vent) return;
     const siguiente: ModoControl = vent.encendido ? 'MANUAL_OFF' : 'MANUAL_ON';
@@ -450,41 +421,28 @@ export class ConsultorioService {
     this.bloqueandoSync = true;
     this.limpiarTemporizadorAuto(id);
 
-    if (id === 'LUCES') {
-      const encendido =
-        nuevoModo === 'MANUAL_ON'
-          ? true
-          : nuevoModo === 'MANUAL_OFF'
-            ? false
-            : this.aforoActual() > 0 || this.puertaAbierta();
+    let estadoEncendido = false;
+    this.ventiladores.update((lista) =>
+      lista.map((v) => {
+        if (v.id !== id) return v;
+        const zonaNum = Number(id.split('_')[1]);
+        const hayPresencia = this.asientos().some(
+          (a) => a.ocupado && a.zonasVentilador.includes(zonaNum)
+        );
+        estadoEncendido =
+          nuevoModo === 'MANUAL_ON'
+            ? true
+            : nuevoModo === 'MANUAL_OFF'
+              ? false
+              : hayPresencia;
 
-      this.luces.update((l) => ({ ...l, modo: nuevoModo, encendido }));
-      this.registrarAuditoria('Tira LED Sala', `Modo ${nuevoModo}`, 'MANUAL');
-      this.enviarComandoActuador('LUCES', nuevoModo, encendido);
-    } else {
-      let estadoEncendido = false;
-      this.ventiladores.update((lista) =>
-        lista.map((v) => {
-          if (v.id !== id) return v;
-          const zonaNum = Number(id.split('_')[1]);
-          const hayPresencia = this.asientos().some(
-            (a) => a.ocupado && a.zonasVentilador.includes(zonaNum)
-          );
-          estadoEncendido =
-            nuevoModo === 'MANUAL_ON'
-              ? true
-              : nuevoModo === 'MANUAL_OFF'
-                ? false
-                : hayPresencia;
+        return { ...v, modo: nuevoModo, encendido: estadoEncendido };
+      })
+    );
 
-          return { ...v, modo: nuevoModo, encendido: estadoEncendido };
-        })
-      );
-
-      const vent = this.ventiladores().find((v) => v.id === id);
-      this.registrarAuditoria(vent?.nombre || id, `Modo ${nuevoModo}`, 'MANUAL');
-      this.enviarComandoActuador(id, nuevoModo, estadoEncendido);
-    }
+    const vent = this.ventiladores().find((v) => v.id === id);
+    this.registrarAuditoria(vent?.nombre || id, `Modo ${nuevoModo}`, 'MANUAL');
+    this.enviarComandoActuador(id, nuevoModo, estadoEncendido);
 
     if (programarRetornoAuto && nuevoModo !== 'AUTO') {
       this.programarRegresoAuto(id);
@@ -530,14 +488,12 @@ export class ConsultorioService {
   }
 
   restablecerTodoAuto(): void {
-    this.cambiarModoActuador('LUCES', 'AUTO', false);
     this.ventiladores().forEach((v) => this.cambiarModoActuador(v.id, 'AUTO', false));
   }
 
   apagarTodo(): void {
-    this.cambiarModoActuador('LUCES', 'MANUAL_OFF', false);
     this.ventiladores().forEach((v) => this.cambiarModoActuador(v.id, 'MANUAL_OFF', false));
-    this.registrarAuditoria('Sala Completa', 'Apagado general (Leds y ventiladores)', 'MANUAL');
+    this.registrarAuditoria('Sala Completa', 'Apagado general de ventiladores', 'MANUAL');
   }
 
   private enviarComandoActuador(dispositivo: DispositivoId, modo: ModoControl, encendido: boolean): void {
@@ -567,9 +523,6 @@ export class ConsultorioService {
       this.http.post(`${this.apiIotUrl}/puerta/abrir`, { codigo_qr: 'MANUAL_APP' }).subscribe({
         error: () => {},
       });
-      if (!this.luces().encendido) {
-        this.cambiarModoActuador('LUCES', 'MANUAL_ON', false);
-      }
       this.recalcularAutomatizacion();
       this.registrarAuditoria('Puerta Servomotor', 'Apertura manual desde app', 'MANUAL');
 
@@ -582,14 +535,8 @@ export class ConsultorioService {
       this.registrarAuditoria('Puerta Servomotor', 'Cierre manual desde app', 'MANUAL');
     }
   }
+
   private recalcularAutomatizacion(): void {
-    const hayPersonas = this.aforoActual() > 0 || this.asientosOcupados() > 0;
-    const puerta = this.puertaAbierta();
-
-    if (hayPersonas && !this.luces().encendido && this.luces().modo === 'AUTO') {
-      this.cambiarModoActuador('LUCES', 'MANUAL_ON', false);
-    }
-
     const asientosActuales = this.asientos();
     this.ventiladores.update((lista) =>
       lista.map((v) => {
@@ -621,5 +568,3 @@ export class ConsultorioService {
     ]);
   }
 }
-
-
