@@ -22,15 +22,15 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
   imports: [IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel],
   template: `
     <ion-tabs>
-      <ion-tab-bar slot="bottom" style="--background: #FFFFFF; --border: 1px solid #EFEBE9; --color: #A0A0A0; --color-selected: #B01E53;">
+      <ion-tab-bar slot="bottom">
         <ion-tab-button tab="sala" href="/tabs/sala">
           <ion-icon name="grid-outline"></ion-icon>
-          <ion-label>Sala &amp; IoT</ion-label>
+          <ion-label>Sala</ion-label>
         </ion-tab-button>
 
         <ion-tab-button tab="qr" href="/tabs/qr">
           <ion-icon name="qr-code-outline"></ion-icon>
-          <ion-label>Acceso QR</ion-label>
+          <ion-label>Acceso</ion-label>
         </ion-tab-button>
 
         @if (auth.esSuperAdmin() && consultorio.historialDisponible()) {

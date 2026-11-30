@@ -18,7 +18,7 @@ import { ConsultorioService, RangoEstadistica } from '../../core/services/consul
   standalone: true,
   imports: [IonContent, IonIcon, AppHeaderComponent],
   template: `
-    <app-header titulo="Dentissa • Estadísticas"></app-header>
+    <app-header titulo="Estadísticas"></app-header>
 
     <ion-content class="page-content">
       <div class="main-container">
@@ -26,7 +26,7 @@ import { ConsultorioService, RangoEstadistica } from '../../core/services/consul
           <div class="card-header-flex">
             <div class="card-title">
               <ion-icon name="bar-chart-outline"></ion-icon>
-              <span>Métricas de Sala ({{ etiquetaPeriodo() }})</span>
+              <span>Uso de la sala ({{ etiquetaPeriodo() }})</span>
             </div>
             <div class="export-group">
               <button type="button" class="pdf-btn" (click)="exportarPdf()">
@@ -130,40 +130,40 @@ import { ConsultorioService, RangoEstadistica } from '../../core/services/consul
           <div class="kpi-grid">
             <div class="kpi-item">
               <div class="kpi-val">{{ formatearDuracion(resumenFiltrado().promedioSegundos) }}</div>
-              <div class="kpi-lbl">Tiempo Sentado Prom.</div>
+              <div class="kpi-lbl">Espera promedio</div>
             </div>
             <div class="kpi-item">
               <div class="kpi-val">{{ resumenFiltrado().asientoTop }}</div>
-              <div class="kpi-lbl">Más Utilizada</div>
+              <div class="kpi-lbl">Silla más usada</div>
             </div>
             <div class="kpi-item">
               <div class="kpi-val">{{ resumenFiltrado().totalSesiones }}</div>
-              <div class="kpi-lbl">Sesiones en Silla</div>
+              <div class="kpi-lbl">Veces ocupadas</div>
             </div>
             <div class="kpi-item">
               <div class="kpi-val">{{ resumenFiltrado().sillasPorIngreso }}</div>
-              <div class="kpi-lbl">Sillas / Ingreso</div>
+              <div class="kpi-lbl">Sillas por ingreso</div>
             </div>
           </div>
 
           <!-- DESGLOSE DE APERTURAS EN PUERTA + HORA PICO -->
-          <div class="sub-section-title">Accesos en Puerta y Actividad</div>
+          <div class="sub-section-title">Accesos a la puerta</div>
           <div class="kpi-grid-4">
             <div class="kpi-mini">
               <div class="kpi-mini-val">{{ consultorio.resumenEstadisticas().qrPacientes }}</div>
-              <div class="kpi-mini-lbl">QR Pacientes</div>
+              <div class="kpi-mini-lbl">QR pacientes</div>
             </div>
             <div class="kpi-mini">
               <div class="kpi-mini-val">{{ consultorio.resumenEstadisticas().qrStaff }}</div>
-              <div class="kpi-mini-lbl">QR Staff</div>
+              <div class="kpi-mini-lbl">QR personal</div>
             </div>
             <div class="kpi-mini">
               <div class="kpi-mini-val">{{ consultorio.resumenEstadisticas().manualApp }}</div>
-              <div class="kpi-mini-lbl">Apertura App</div>
+              <div class="kpi-mini-lbl">Desde la app</div>
             </div>
             <div class="kpi-mini">
               <div class="kpi-mini-val">{{ horaPicoDetectada() }}</div>
-              <div class="kpi-mini-lbl">Hora Pico</div>
+              <div class="kpi-mini-lbl">Hora pico</div>
             </div>
           </div>
 
@@ -173,14 +173,14 @@ import { ConsultorioService, RangoEstadistica } from '../../core/services/consul
             </div>
           }
 
-          <div class="sub-section-title">Ocupación por Asiento</div>
+          <div class="sub-section-title">Uso por silla</div>
           @for (st of asientosFiltrados(); track st.numero) {
             <div class="stat-row">
               <div class="stat-head">
                 <span>
-                  Asiento #{{ st.numero }} ({{ st.hilera }})
+                  Silla {{ st.numero }} ({{ st.hilera }})
                   @if (st.ocupadoAhora && consultorio.rangoEstadistica() === 'hoy') {
-                    <span class="live-badge">EN USO</span>
+                    <span class="live-badge">En uso</span>
                   }
                 </span>
                 <span>
@@ -200,9 +200,9 @@ import { ConsultorioService, RangoEstadistica } from '../../core/services/consul
   styles: [
     `
       .page-content {
-        --background: #F9F7F4;
-        --padding-start: 14px;
-        --padding-end: 14px;
+        --background: var(--d-cream);
+        --padding-start: 16px;
+        --padding-end: 16px;
         --padding-top: 14px;
         --padding-bottom: 24px;
       }
@@ -212,10 +212,10 @@ import { ConsultorioService, RangoEstadistica } from '../../core/services/consul
       }
       .card-box {
         background: #FFFFFF;
-        border: 1px solid #EFEBE9;
-        border-radius: 16px;
-        padding: 16px;
-        box-shadow: 0 2px 10px rgba(30, 30, 30, 0.03);
+        border: 1px solid var(--d-line);
+        border-radius: 24px;
+        padding: 20px;
+        box-shadow: var(--d-sombra);
         margin-bottom: 14px;
       }
       .card-header-flex {
@@ -223,15 +223,19 @@ import { ConsultorioService, RangoEstadistica } from '../../core/services/consul
         justify-content: space-between;
         align-items: center;
         gap: 8px;
-        margin-bottom: 12px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
       }
       .card-title {
-        font-size: 0.94rem;
-        font-weight: 800;
-        color: #1E1E1E;
+        font-size: 1.3125rem;
+        font-weight: 500;
+        color: var(--d-ink);
         display: flex;
         align-items: center;
         gap: 6px;
+        font-family: var(--d-serif);
+        letter-spacing: -0.01em;
+        line-height: 1.25;
       }
       .export-group {
         display: flex;
@@ -242,21 +246,22 @@ import { ConsultorioService, RangoEstadistica } from '../../core/services/consul
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        font-size: 0.72rem;
-        font-weight: 800;
-        padding: 6px 10px;
-        border-radius: 9px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        padding: 8px 16px;
+        border-radius: 999px;
         cursor: pointer;
+        min-height: 44px;
       }
       .pdf-btn {
-        background: #B01E53;
-        border: 1px solid #B01E53;
+        background: var(--d-brand);
+        border: 1px solid var(--d-brand);
         color: #FFFFFF;
       }
       .csv-btn {
-        background: #F7E6EA;
-        border: 1px solid #E5C2CC;
-        color: #B01E53;
+        background: #fff;
+        border: 1px solid var(--d-line);
+        color: var(--d-ink);
       }
       .periodo-bar {
         display: grid;
@@ -265,66 +270,69 @@ import { ConsultorioService, RangoEstadistica } from '../../core/services/consul
         margin-bottom: 10px;
       }
       .p-btn {
-        padding: 7px 6px;
-        border-radius: 9px;
-        border: 1px solid #d9b6bd;
+        padding: 8px 4px;
+        border-radius: 999px;
+        border: 1px solid var(--d-line);
         background: #ffffff;
-        color: #6f5c60;
-        font-size: 0.74rem;
-        font-weight: 800;
+        color: var(--d-muted);
+        font-size: 0.8125rem;
+        font-weight: 600;
         cursor: pointer;
+        min-height: 44px;
       }
       .p-btn.p-sel {
-        background: #B01E53;
-        border-color: #B01E53;
-        color: #ffffff;
+        background: var(--d-brand-50);
+        border-color: var(--d-brand-200);
+        color: var(--d-brand-700);
       }
       .fecha-filtros-row {
         display: flex;
         flex-wrap: wrap;
         gap: 10px;
         margin-bottom: 12px;
-        padding: 8px 10px;
-        background: #F9F7F4;
-        border: 1px solid #EFEBE9;
-        border-radius: 10px;
+        padding: 12px;
+        background: var(--d-cream);
+        border: 1px solid var(--d-line);
+        border-radius: 16px;
       }
       .filtro-label {
         display: flex;
         align-items: center;
         gap: 6px;
         font-size: 0.75rem;
-        font-weight: 800;
-        color: #6f5c60;
+        font-weight: 500;
+        color: var(--d-ink-soft);
         flex: 1;
         min-width: 140px;
       }
       .filtro-select {
         flex: 1;
-        padding: 6px 8px;
-        border-radius: 8px;
-        border: 1px solid #d9b6bd;
+        padding: 8px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--d-field);
         background: #ffffff;
-        color: #1E1E1E;
-        font-size: 0.76rem;
-        font-weight: 700;
+        color: var(--d-ink);
+        font-size: 16px;
+        font-weight: 600;
         outline: none;
+        min-height: 44px;
+        min-width: 0;
       }
       .empty-hint {
         display: flex;
         align-items: center;
         gap: 8px;
-        background: #F9F7F4;
-        border: 1px dashed #d9b6bd;
-        color: #6f5c60;
+        background: var(--d-cream);
+        border: 1px dashed var(--d-borde);
+        color: var(--d-muted);
         padding: 9px 12px;
         border-radius: 10px;
-        font-size: 0.74rem;
+        font-size: 0.75rem;
         font-weight: 600;
         margin-bottom: 12px;
       }
       .empty-hint ion-icon {
-        color: #B01E53;
+        color: var(--d-brand);
         font-size: 1.1rem;
         flex-shrink: 0;
       }
@@ -335,29 +343,30 @@ import { ConsultorioService, RangoEstadistica } from '../../core/services/consul
         margin-bottom: 12px;
       }
       .kpi-item {
-        background: #F7E6EA;
-        border: 1px solid #EED5DC;
-        border-radius: 12px;
-        padding: 10px 8px;
+        background: var(--d-cream);
+        border: 1px solid var(--d-line);
+        border-radius: 16px;
+        padding: 14px 10px;
         text-align: center;
       }
       .kpi-val {
-        font-size: 1.05rem;
-        font-weight: 800;
-        color: #B01E53;
+        font-size: 1.4375rem;
+        font-weight: 500;
+        color: var(--d-ink);
+        font-family: var(--d-serif);
       }
       .kpi-lbl {
-        font-size: 0.7rem;
-        font-weight: 700;
-        color: #6f5c60;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--d-muted);
       }
       .sub-section-title {
-        font-size: 0.74rem;
-        font-weight: 800;
+        font-size: 0.75rem;
+        font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: #6f5c60;
-        margin: 12px 0 8px;
+        letter-spacing: 0.12em;
+        color: var(--d-brand-700);
+        margin: 20px 0 10px;
       }
       .kpi-grid-4 {
         display: grid;
@@ -366,30 +375,30 @@ import { ConsultorioService, RangoEstadistica } from '../../core/services/consul
         margin-bottom: 12px;
       }
       .kpi-mini {
-        background: #F9F7F4;
-        border: 1px solid #EFEBE9;
-        border-radius: 10px;
+        background: var(--d-cream);
+        border: 1px solid var(--d-line);
+        border-radius: 16px;
         padding: 8px 6px;
         text-align: center;
       }
       .kpi-mini-val {
-        font-size: 0.94rem;
-        font-weight: 800;
-        color: #1E1E1E;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--d-ink);
       }
       .kpi-mini-lbl {
-        font-size: 0.67rem;
-        font-weight: 700;
-        color: #6f5c60;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--d-muted);
       }
       .alerta-demora {
-        background: #fff3cd;
+        background: #fef7ea;
         border: 1px solid #ffe69c;
-        color: #856404;
+        color: #92400e;
         padding: 8px 10px;
         border-radius: 9px;
-        font-size: 0.74rem;
-        font-weight: 700;
+        font-size: 0.75rem;
+        font-weight: 600;
         margin-bottom: 12px;
         text-align: center;
       }
@@ -400,29 +409,31 @@ import { ConsultorioService, RangoEstadistica } from '../../core/services/consul
         display: flex;
         justify-content: space-between;
         font-size: 0.75rem;
-        font-weight: 700;
-        color: #1E1E1E;
+        font-weight: 500;
+        color: var(--d-ink);
         margin-bottom: 4px;
+        flex-wrap: wrap;
+        gap: 2px 8px;
       }
       .live-badge {
         display: inline-block;
         margin-left: 6px;
         padding: 1px 6px;
         border-radius: 6px;
-        background: #e6f9ee;
-        color: #167940;
-        font-size: 0.64rem;
-        font-weight: 800;
+        background: var(--d-sage-50);
+        color: var(--d-sage-700);
+        font-size: 0.75rem;
+        font-weight: 600;
       }
       .bar-bg {
         height: 9px;
-        background: #f3e2e5;
+        background: var(--d-shell);
         border-radius: 6px;
         overflow: hidden;
       }
       .bar-fill {
         height: 100%;
-        background: #B01E53;
+        background: var(--d-brand-500);
         border-radius: 6px;
       }
     `,
@@ -472,7 +483,7 @@ export class EstadisticasPage implements ViewWillEnter {
     const promedioSegundos = totalSesiones > 0 ? Math.round(totalSegundos / totalSesiones) : 0;
 
     const masUsado = [...stats].sort((a, b) => b.vecesUsado - a.vecesUsado)[0];
-    const asientoTop = masUsado && masUsado.vecesUsado > 0 ? `Silla #${masUsado.numero}` : 'Sin datos';
+    const asientoTop = masUsado && masUsado.vecesUsado > 0 ? `Silla ${masUsado.numero}` : 'Sin datos';
 
     const basePacientes = general.qrPacientes + general.manualApp;
     const sillasPorIngreso =
@@ -605,7 +616,7 @@ export class EstadisticasPage implements ViewWillEnter {
       startY: finalY + 8,
       head: [['Asiento', 'Hilera', 'Usos', 'Tiempo Total', 'Participacion']],
       body: asientosActuales.map((s) => [
-        `Silla #${s.numero}`,
+        `Silla ${s.numero}`,
         s.hilera,
         String(s.vecesUsado),
         this.formatearDuracion(s.tiempoTotalSegundos),
@@ -628,7 +639,7 @@ export class EstadisticasPage implements ViewWillEnter {
       ...this.asientosFiltrados().map((s) => [
         `"${periodo}"`,
         s.hilera,
-        `Silla #${s.numero}`,
+        `Silla ${s.numero}`,
         s.vecesUsado,
         s.tiempoTotalSegundos,
         `${s.porcentajeUso}%`,

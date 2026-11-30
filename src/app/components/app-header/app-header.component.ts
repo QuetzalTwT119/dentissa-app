@@ -19,14 +19,16 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
   imports: [IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon],
   template: `
     <ion-header class="ion-no-border">
-      <ion-toolbar style="--background: #B01E53; --color: #FFFFFF;">
-        <ion-title>{{ titulo }}</ion-title>
+      <ion-toolbar>
+        <ion-title>
+          <span class="marca"><img src="assets/marca/marca.jpg" alt="" width="34" height="34" />{{ titulo }}</span>
+        </ion-title>
         <ion-buttons slot="end">
-          <div class="esp-status-pill" [class.esp-online]="consultorio.esp32EnLinea()">
-            <span class="dot"></span>
-            <span>{{ consultorio.esp32EnLinea() ? 'ESP32 En Línea' : 'ESP32 Desconectado' }}</span>
+          <div class="estado" [class.en-linea]="consultorio.esp32EnLinea()">
+            <span class="punto"></span>
+            <span>{{ consultorio.esp32EnLinea() ? 'En línea' : 'Sin conexión' }}</span>
           </div>
-          <ion-button (click)="salir()" title="Cerrar sesión" aria-label="Cerrar sesión">
+          <ion-button (click)="salir()" aria-label="Cerrar sesión">
             <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
           </ion-button>
         </ion-buttons>
@@ -35,32 +37,50 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
   `,
   styles: [
     `
-      .esp-status-pill {
+      ion-title {
+        padding-inline: 16px 0;
+        text-align: start;
+      }
+      .marca {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--d-serif);
+        font-size: 1.25rem;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+      }
+      .marca img {
+        border-radius: 999px;
+      }
+      .estado {
         display: inline-flex;
         align-items: center;
         gap: 6px;
         padding: 4px 10px;
+        border: 1px solid var(--d-rose-200);
         border-radius: 999px;
-        background: #FDECEA;
-        border: 1px solid #F5C6C2;
-        color: #D32F2F;
-        font-size: 0.72rem;
-        font-weight: 700;
-        margin-right: 4px;
+        background: var(--d-rose-50);
+        color: var(--d-rose-800);
+        font-size: 0.75rem;
+        font-weight: 600;
+        white-space: nowrap;
       }
-      .esp-status-pill .dot {
-        width: 8px;
-        height: 8px;
+      .punto {
+        width: 7px;
+        height: 7px;
         border-radius: 50%;
-        background: #D32F2F;
+        background: currentColor;
       }
-      .esp-status-pill.esp-online {
-        background: #E8F5E9;
-        border: 1px solid #C8E6C9;
-        color: #2E7D32;
+      .en-linea {
+        border-color: var(--d-sage-100);
+        background: var(--d-sage-50);
+        color: var(--d-sage-700);
       }
-      .esp-status-pill.esp-online .dot {
-        background: #43A047;
+      ion-button {
+        --color: var(--d-ink-soft);
+        min-width: 44px;
+        min-height: 44px;
       }
     `,
   ],

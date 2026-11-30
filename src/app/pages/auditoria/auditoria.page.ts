@@ -26,7 +26,7 @@ type RangoBitacora = 'todas' | 'hoy' | 'semana' | 'mes' | 'rango';
   standalone: true,
   imports: [DatePipe, FormsModule, IonContent, IonIcon, AppHeaderComponent],
   template: `
-    <app-header titulo="Dentissa • Bitácora"></app-header>
+    <app-header titulo="Bitácora"></app-header>
 
     <ion-content class="page-content">
       <div class="main-container">
@@ -34,7 +34,7 @@ type RangoBitacora = 'todas' | 'hoy' | 'semana' | 'mes' | 'rango';
           <div class="card-header-flex">
             <div class="card-title">
               <ion-icon name="shield-outline"></ion-icon>
-              <span>Bitácora de Eventos IoT ({{ logsFiltrados().length }})</span>
+              <span>Bitácora ({{ logsFiltrados().length }})</span>
             </div>
             <div class="export-group">
               <button type="button" class="refresh-btn" (click)="recargar()" title="Actualizar">
@@ -168,9 +168,9 @@ type RangoBitacora = 'todas' | 'hoy' | 'semana' | 'mes' | 'rango';
   styles: [
     `
       .page-content {
-        --background: #F9F7F4;
-        --padding-start: 14px;
-        --padding-end: 14px;
+        --background: var(--d-cream);
+        --padding-start: 16px;
+        --padding-end: 16px;
         --padding-top: 14px;
         --padding-bottom: 24px;
       }
@@ -180,10 +180,10 @@ type RangoBitacora = 'todas' | 'hoy' | 'semana' | 'mes' | 'rango';
       }
       .card-box {
         background: #FFFFFF;
-        border: 1px solid #EFEBE9;
-        border-radius: 16px;
-        padding: 16px;
-        box-shadow: 0 2px 10px rgba(30, 30, 30, 0.03);
+        border: 1px solid var(--d-line);
+        border-radius: 24px;
+        padding: 20px;
+        box-shadow: var(--d-sombra);
         margin-bottom: 14px;
       }
       .card-header-flex {
@@ -191,16 +191,19 @@ type RangoBitacora = 'todas' | 'hoy' | 'semana' | 'mes' | 'rango';
         justify-content: space-between;
         align-items: center;
         gap: 8px;
-        margin-bottom: 12px;
+        margin-bottom: 16px;
         flex-wrap: wrap;
       }
       .card-title {
-        font-size: 0.94rem;
-        font-weight: 800;
-        color: #1E1E1E;
+        font-size: 1.3125rem;
+        font-weight: 500;
+        color: var(--d-ink);
         display: flex;
         align-items: center;
         gap: 6px;
+        font-family: var(--d-serif);
+        letter-spacing: -0.01em;
+        line-height: 1.25;
       }
       .export-group {
         display: flex;
@@ -211,54 +214,58 @@ type RangoBitacora = 'todas' | 'hoy' | 'semana' | 'mes' | 'rango';
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        background: #F9F7F4;
-        border: 1px solid #d9b6bd;
-        color: #B01E53;
+        background: #fff;
+        border: 1px solid var(--d-line);
+        color: var(--d-brand);
         padding: 6px 8px;
-        border-radius: 9px;
+        border-radius: 999px;
         cursor: pointer;
+        min-width: 44px;
+        min-height: 44px;
       }
       .pdf-btn,
       .csv-btn {
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        font-size: 0.72rem;
-        font-weight: 800;
-        padding: 6px 10px;
-        border-radius: 9px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        padding: 8px 16px;
+        border-radius: 999px;
         cursor: pointer;
+        min-height: 44px;
       }
       .pdf-btn {
-        background: #B01E53;
-        border: 1px solid #B01E53;
+        background: var(--d-brand);
+        border: 1px solid var(--d-brand);
         color: #FFFFFF;
       }
       .csv-btn {
-        background: #F7E6EA;
-        border: 1px solid #E5C2CC;
-        color: #B01E53;
+        background: #fff;
+        border: 1px solid var(--d-line);
+        color: var(--d-ink);
       }
       .periodo-bar {
         display: grid;
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
         gap: 6px;
         margin-bottom: 10px;
       }
       .p-btn {
-        padding: 7px 6px;
-        border-radius: 9px;
-        border: 1px solid #d9b6bd;
+        padding: 8px 4px;
+        border-radius: 999px;
+        border: 1px solid var(--d-line);
         background: #ffffff;
-        color: #6f5c60;
-        font-size: 0.72rem;
-        font-weight: 800;
+        color: var(--d-muted);
+        font-size: 0.8125rem;
+        font-weight: 600;
         cursor: pointer;
+        min-height: 44px;
       }
       .p-btn.p-sel {
-        background: #B01E53;
-        border-color: #B01E53;
-        color: #ffffff;
+        background: var(--d-brand-50);
+        border-color: var(--d-brand-200);
+        color: var(--d-brand-700);
       }
       .fecha-filtros-row {
         display: flex;
@@ -266,44 +273,47 @@ type RangoBitacora = 'todas' | 'hoy' | 'semana' | 'mes' | 'rango';
         align-items: center;
         gap: 10px;
         margin-bottom: 12px;
-        padding: 8px 10px;
-        background: #F9F7F4;
-        border: 1px solid #EFEBE9;
-        border-radius: 10px;
+        padding: 12px;
+        background: var(--d-cream);
+        border: 1px solid var(--d-line);
+        border-radius: 16px;
       }
       .filtro-label {
         display: flex;
         align-items: center;
         gap: 6px;
         font-size: 0.75rem;
-        font-weight: 800;
-        color: #6f5c60;
+        font-weight: 500;
+        color: var(--d-ink-soft);
         flex: 1;
         min-width: 145px;
       }
       .filtro-select {
         flex: 1;
-        padding: 6px 8px;
-        border-radius: 8px;
-        border: 1px solid #d9b6bd;
+        padding: 8px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--d-field);
         background: #ffffff;
-        color: #1E1E1E;
-        font-size: 0.76rem;
-        font-weight: 700;
+        color: var(--d-ink);
+        font-size: 16px;
+        font-weight: 600;
         outline: none;
+        min-height: 44px;
+        min-width: 0;
       }
       .clear-date-btn {
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        padding: 6px 10px;
-        border-radius: 8px;
-        border: 1px solid #d9b6bd;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--d-borde);
         background: #ffffff;
-        color: #B01E53;
-        font-size: 0.72rem;
-        font-weight: 800;
+        color: var(--d-brand);
+        font-size: 0.8125rem;
+        font-weight: 600;
         cursor: pointer;
+        min-height: 44px;
       }
       .chips-bar {
         display: flex;
@@ -312,52 +322,54 @@ type RangoBitacora = 'todas' | 'hoy' | 'semana' | 'mes' | 'rango';
         margin-bottom: 10px;
       }
       .chip-btn {
-        padding: 6px 10px;
+        padding: 8px 16px;
         border-radius: 999px;
-        border: 1px solid #d9b6bd;
+        border: 1px solid var(--d-line);
         background: #ffffff;
-        color: #6f5c60;
-        font-size: 0.72rem;
-        font-weight: 800;
+        color: var(--d-muted);
+        font-size: 0.8125rem;
+        font-weight: 600;
         cursor: pointer;
+        min-height: 44px;
       }
       .chip-btn.chip-sel {
-        background: #B01E53;
-        border-color: #B01E53;
-        color: #ffffff;
+        background: var(--d-brand-50);
+        border-color: var(--d-brand-200);
+        color: var(--d-brand-700);
       }
       .search-box {
         display: flex;
         align-items: center;
         gap: 8px;
-        background: #F9F7F4;
-        border: 1px solid #EFEBE9;
-        border-radius: 10px;
+        background: #fff;
+        border: 1px solid var(--d-field);
+        border-radius: 12px;
         padding: 0 10px;
         margin-bottom: 12px;
       }
       .search-box ion-icon {
-        color: #6f5c60;
-        font-size: 1rem;
+        color: var(--d-muted);
+        font-size: 1.0rem;
       }
       .search-box input {
         flex: 1;
         border: none;
         background: transparent;
         padding: 9px 2px;
-        font-size: 0.78rem;
-        color: #1E1E1E;
+        font-size: 16px;
+        color: var(--d-ink);
         outline: none;
+        min-width: 0;
       }
       .empty-msg {
-        font-size: 0.78rem;
-        color: #7d686c;
+        font-size: 0.8125rem;
+        color: var(--d-muted);
         text-align: center;
         padding: 18px 0;
       }
       .log-row {
         padding: 10px 0;
-        border-bottom: 1px solid #f2e2e5;
+        border-bottom: 1px solid var(--d-line);
       }
       .log-row:last-child {
         border-bottom: none;
@@ -367,6 +379,7 @@ type RangoBitacora = 'todas' | 'hoy' | 'semana' | 'mes' | 'rango';
         justify-content: space-between;
         align-items: center;
         gap: 8px;
+        flex-wrap: wrap;
       }
       .log-left {
         display: flex;
@@ -375,45 +388,45 @@ type RangoBitacora = 'todas' | 'hoy' | 'semana' | 'mes' | 'rango';
         flex-wrap: wrap;
       }
       .cat-tag {
-        font-size: 0.62rem;
-        font-weight: 800;
-        padding: 2px 7px;
-        border-radius: 6px;
-        background: #F7E6EA;
-        color: #B01E53;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--d-brand-50);
+        color: var(--d-brand-700);
       }
       .cat-tag[data-cat='QR_PACIENTE'] {
-        background: #E8F5E9;
-        color: #2E7D32;
+        background: var(--d-sage-50);
+        color: var(--d-sage-700);
       }
       .cat-tag[data-cat='QR_STAFF'] {
-        background: #E3F2FD;
-        color: #1565C0;
+        background: var(--d-sky-50);
+        color: var(--d-sky-800);
       }
       .cat-tag[data-cat='SENSORES'] {
-        background: #F3EFEA;
-        color: #5C5552;
+        background: var(--d-shell);
+        color: var(--d-ink-soft);
       }
       .log-disp {
-        font-size: 0.8rem;
-        font-weight: 800;
-        color: #1E1E1E;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--d-ink);
       }
       .log-time {
-        font-size: 0.7rem;
-        font-weight: 700;
-        color: #B01E53;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--d-muted);
         flex-shrink: 0;
       }
       .log-acc {
-        font-size: 0.76rem;
-        color: #1E1E1E;
+        font-size: 0.8125rem;
+        color: var(--d-ink);
         margin-top: 3px;
       }
       .log-user {
-        font-size: 0.68rem;
+        font-size: 0.75rem;
         font-weight: 600;
-        color: #6f5c60;
+        color: var(--d-muted);
         margin-top: 2px;
       }
     `,

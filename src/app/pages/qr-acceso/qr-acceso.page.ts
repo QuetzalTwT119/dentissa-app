@@ -35,18 +35,18 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
     AppHeaderComponent,
   ],
   template: `
-    <app-header titulo="Dentissa • Puerta Principal"></app-header>
+    <app-header titulo="Puerta principal"></app-header>
 
     <ion-content class="qr-content">
       <div class="segment-wrap">
         <ion-segment mode="ios" [value]="vistaActiva()" (ionChange)="cambiarVista($event)">
           <ion-segment-button value="credencial">
             <ion-icon name="qr-code-outline"></ion-icon>
-            <ion-label>Mi QR de Acceso</ion-label>
+            <ion-label>Mi código</ion-label>
           </ion-segment-button>
           <ion-segment-button value="escaner">
             <ion-icon name="camera-outline"></ion-icon>
-            <ion-label>Cámara Puerta</ion-label>
+            <ion-label>Escanear</ion-label>
           </ion-segment-button>
         </ion-segment>
       </div>
@@ -54,9 +54,9 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
       <div class="scanner-wrapper">
         @if (vistaActiva() === 'credencial') {
           <div class="scanner-card">
-            <div class="card-title">Credencial QR Dinámica</div>
+            <div class="card-title">Tu código de acceso</div>
             <p class="card-sub">
-              Presenta este código ante el lector del consultorio. Se renueva automáticamente cada minuto.
+              Muéstralo en la puerta del consultorio. Se renueva cada minuto.
             </p>
 
             <div class="qr-dynamic-box">
@@ -74,7 +74,7 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
               <div class="countdown-header">
                 <span class="countdown-label">
                   <ion-icon name="time-outline"></ion-icon>
-                  Renovación automática en
+                  Se renueva en
                 </span>
                 <span class="countdown-seconds">{{ segundosRestantes() }}s</span>
               </div>
@@ -88,9 +88,9 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
           </div>
         } @else {
           <div class="scanner-card">
-            <div class="card-title">Escáner de Entrada</div>
+            <div class="card-title">Escanear entrada</div>
             <p class="card-sub">
-              Apunta el código QR de la cita o credencial a la cámara para validar y abrir la puerta.
+              Apunta la cámara al código del paciente o del personal para abrir la puerta.
             </p>
 
             <div class="camera-frame">
@@ -121,11 +121,10 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
                 expand="block"
                 color="primary"
                 class="cam-btn"
-                style="--background: #B01E53; --background-activated: #8d2045; --color: #ffffff;"
                 (click)="iniciarCamara()"
               >
                 <ion-icon slot="start" name="camera-outline"></ion-icon>
-                ACTIVAR CÁMARA QR
+                Activar cámara
               </ion-button>
             } @else {
               <ion-button
@@ -133,11 +132,10 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
                 color="medium"
                 fill="outline"
                 class="cam-btn"
-                style="--background: #B01E53; --background-activated: #8d2045; --color: #ffffff;"
                 (click)="detenerCamara()"
               >
                 <ion-icon slot="start" name="stop-circle-outline"></ion-icon>
-                DETENER CÁMARA
+                Detener cámara
               </ion-button>
             }
           </div>
@@ -151,31 +149,31 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
         margin-bottom: 14px;
       }
       ion-segment {
-        --background: #F7E6EA;
-        border: 1px solid #f1dce1;
+        --background: var(--d-shell);
+        border: 1px solid var(--d-line);
         border-radius: 999px;
         padding: 3px;
         max-width: 520px;
         margin: 0 auto;
       }
       ion-segment-button {
-        --indicator-color: #B01E53;
+        --indicator-color: #fff;
         --border-radius: 999px;
-        --color: #6f5c60;
-        --color-checked: #ffffff;
-        font-weight: 700;
-        font-size: 0.8rem;
-        min-height: 36px;
+        --color: var(--d-ink-soft);
+        --color-checked: var(--d-brand-700);
+        font-weight: 600;
+        font-size: 0.9375rem;
+        min-height: 44px;
         text-transform: none;
         letter-spacing: 0;
       }
       ion-segment-button.segment-button-checked {
-        color: #ffffff !important;
+        color: var(--d-brand-700) !important;
       }
       .qr-content {
-        --background: #F9F7F4;
-        --padding-start: 14px;
-        --padding-end: 14px;
+        --background: var(--d-cream);
+        --padding-start: 16px;
+        --padding-end: 16px;
         --padding-top: 16px;
         --padding-bottom: 24px;
       }
@@ -185,33 +183,38 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
       }
       .scanner-card {
         background: #ffffff;
-        border: 1px solid #f1e2e5;
-        border-radius: 16px;
-        padding: 18px;
-        box-shadow: 0 4px 14px rgba(168, 50, 86, 0.06);
+        border: 1px solid var(--d-line);
+        border-radius: 24px;
+        padding: 24px 20px;
+        box-shadow: var(--d-sombra);
         text-align: center;
       }
       .card-title {
-        font-size: 1.05rem;
-        font-weight: 800;
-        color: #22181a;
+        font-size: 1.6875rem;
+        font-weight: 500;
+        color: var(--d-ink);
+        font-family: var(--d-serif);
+        letter-spacing: -0.01em;
+        line-height: 1.25;
       }
       .card-sub {
-        font-size: 0.78rem;
-        color: #6f5c60;
+        font-size: 0.9375rem;
+        color: var(--d-muted);
         margin: 6px 0 14px;
+        line-height: 1.55;
       }
       .qr-dynamic-box {
         width: 240px;
         height: 240px;
         margin: 0 auto 14px;
         padding: 12px;
-        border-radius: 16px;
+        border-radius: 24px;
         background: #ffffff;
-        border: 2px solid #f1e2e5;
+        border: 1px solid var(--d-line);
         display: flex;
         align-items: center;
         justify-content: center;
+        max-width: 100%;
       }
       .qr-image {
         width: 100%;
@@ -223,22 +226,22 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
         display: inline-flex;
         flex-direction: column;
         gap: 2px;
-        background: #fdf7f6;
-        border: 1px solid #f1e2e5;
+        background: var(--d-brand-50);
+        border: 1px solid var(--d-line);
         border-radius: 12px;
         padding: 8px 16px;
         margin-bottom: 14px;
-        font-size: 0.82rem;
-        color: #22181a;
+        font-size: 0.9375rem;
+        color: var(--d-ink);
       }
       .user-pill span {
-        font-size: 0.72rem;
-        font-weight: 700;
-        color: #B01E53;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--d-brand-700);
       }
       .countdown-box {
-        background: #fdf7f6;
-        border: 1px solid #f1e2e5;
+        background: var(--d-brand-50);
+        border: 1px solid var(--d-line);
         border-radius: 12px;
         padding: 10px 14px;
       }
@@ -246,41 +249,41 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
         display: flex;
         align-items: center;
         justify-content: space-between;
-        font-size: 0.78rem;
+        font-size: 0.8125rem;
         margin-bottom: 6px;
       }
       .countdown-label {
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        color: #6f5c60;
+        color: var(--d-muted);
         font-weight: 600;
       }
       .countdown-seconds {
-        font-weight: 800;
-        color: #B01E53;
+        font-weight: 600;
+        color: var(--d-brand);
         font-variant-numeric: tabular-nums;
       }
       .progress-track {
         width: 100%;
         height: 6px;
-        background: #f1e2e5;
+        background: var(--d-line);
         border-radius: 999px;
         overflow: hidden;
       }
       .progress-fill {
         height: 100%;
-        background: #B01E53;
+        background: var(--d-brand);
         transition: width 0.35s linear;
       }
       .camera-frame {
         position: relative;
         width: 100%;
         min-height: 270px;
-        border-radius: 14px;
+        border-radius: 16px;
         overflow: hidden;
-        background: #1c1618;
-        border: 2px solid #f1e2e5;
+        background: var(--d-shell);
+        border: 1px solid var(--d-line);
         margin-bottom: 14px;
         display: flex;
         align-items: center;
@@ -297,13 +300,13 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
         align-items: center;
         justify-content: center;
         gap: 8px;
-        color: #d9b6bd;
-        font-size: 0.85rem;
-        font-weight: 700;
+        color: var(--d-muted);
+        font-size: 0.9375rem;
+        font-weight: 600;
       }
       .camera-placeholder ion-icon {
         font-size: 2.6rem;
-        color: #B01E53;
+        color: var(--d-brand);
       }
       .status-banner {
         display: flex;
@@ -312,24 +315,26 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
         gap: 8px;
         padding: 10px 12px;
         border-radius: 10px;
-        font-size: 0.8rem;
-        font-weight: 800;
+        font-size: 0.9375rem;
+        font-weight: 600;
         margin-bottom: 12px;
       }
       .status-ok {
-        background: #e6f9ee;
-        border: 1px solid #a3e4bf;
-        color: #167940;
+        background: var(--d-sage-50);
+        border: 1px solid var(--d-sage-100);
+        color: var(--d-sage-700);
       }
       .status-err {
-        background: #fde8ec;
-        border: 1px solid #f5b7c3;
-        color: #9e1c38;
+        background: var(--d-rose-50);
+        border: 1px solid var(--d-rose-200);
+        color: var(--d-rose-800);
       }
       .cam-btn {
-        --border-radius: 12px;
-        font-weight: 800;
+        --border-radius: 999px;
+        font-weight: 600;
         height: 46px;
+        text-transform: none;
+        letter-spacing: 0;
       }
     `,
   ],

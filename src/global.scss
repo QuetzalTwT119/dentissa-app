@@ -9,27 +9,145 @@
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
 
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/figtree-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/assets/fonts/figtree-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/assets/fonts/figtree-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/assets/fonts/fraunces-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Fraunces';
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/assets/fonts/fraunces-latin-500-italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/assets/fonts/fraunces-latin-600-normal.woff2') format('woff2');
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
 body {
-  background-color: #fdf7f6;
-  color: #261c1e;
+  background-color: var(--d-cream);
+  color: var(--d-ink);
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+button,
+ion-button,
+ion-tab-button {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--d-brand-500);
+  outline-offset: 2px;
+}
+
+.input-box input:focus-visible,
+.search-box input:focus-visible {
+  outline: 0;
 }
 
 ion-content {
-  --background: #fdf7f6;
-  --color: #261c1e;
+  --background: var(--d-cream);
+  --color: var(--d-ink);
 }
 
 ion-toolbar {
-  --background: #a83256;
-  --color: #ffffff;
+  --background: rgb(251 247 243 / 0.96);
+  --color: var(--d-ink);
+  --border-width: 0 0 1px;
+  --border-style: solid;
+  --border-color: var(--d-line);
+  --min-height: 64px;
 }
 
 ion-tab-bar {
-  --background: #ffffff;
-  --border: 1px solid #ead4d8;
+  --background: #fff;
+  --border: 1px solid var(--d-line);
+  min-height: 60px;
 }
 
 ion-tab-button {
-  --color: #6e5c60;
-  --color-selected: #a83256;
+  --color: var(--d-muted);
+  --color-selected: var(--d-brand-700);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+ion-button {
+  --border-radius: 999px;
+  --box-shadow: none;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Al presionar, el botón se hunde: mismo gesto que .btn-brand de la web. */
+button,
+ion-button {
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+button:active,
+ion-button:active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  button:active,
+  ion-button:active {
+    transform: none;
+  }
 }

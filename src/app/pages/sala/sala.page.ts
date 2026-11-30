@@ -18,7 +18,7 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
     MapaAsientosComponent,
   ],
   template: `
-    <app-header titulo="Dentissa • Sala"></app-header>
+    <app-header titulo="Sala"></app-header>
 
     <ion-content class="sala-content">
       <div class="main-container">
@@ -27,8 +27,8 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
         <div class="card-box">
           <div class="card-header-flex">
             <div>
-              <div class="card-title">Control de Sala</div>
-              <div class="card-sub">Toca puerta o ventiladores • Sillas solo lectura</div>
+              <div class="card-title">Control de la sala</div>
+              <div class="card-sub">Toca la puerta o un ventilador para controlarlos.</div>
             </div>
             <button
               type="button"
@@ -49,9 +49,9 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
   styles: [
     `
       .sala-content {
-        --background: #F9F7F4;
-        --padding-start: 14px;
-        --padding-end: 14px;
+        --background: var(--d-cream);
+        --padding-start: 16px;
+        --padding-end: 16px;
         --padding-top: 14px;
         --padding-bottom: 24px;
       }
@@ -61,10 +61,10 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
       }
       .card-box {
         background: #FFFFFF;
-        border: 1px solid #EFEBE9;
-        border-radius: 16px;
-        padding: 16px;
-        box-shadow: 0 2px 10px rgba(30, 30, 30, 0.03);
+        border: 1px solid var(--d-line);
+        border-radius: 24px;
+        padding: 20px;
+        box-shadow: var(--d-sombra);
         margin-bottom: 14px;
       }
       .card-header-flex {
@@ -75,28 +75,33 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
         margin-bottom: 12px;
       }
       .card-title {
-        font-size: 0.96rem;
-        font-weight: 800;
-        color: #1E1E1E;
+        font-size: 1.3125rem;
+        font-weight: 500;
+        color: var(--d-ink);
+        font-family: var(--d-serif);
+        letter-spacing: -0.01em;
+        line-height: 1.25;
       }
       .card-sub {
-        font-size: 0.72rem;
-        font-weight: 600;
-        color: #7A6C70;
+        font-size: 0.8125rem;
+        font-weight: 400;
+        color: var(--d-muted);
         margin-top: 2px;
       }
       .reset-auto-btn {
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        background: #FDECEA;
-        border: 1px solid #F5C6C2;
-        color: #D32F2F;
-        font-size: 0.72rem;
-        font-weight: 800;
-        padding: 6px 11px;
-        border-radius: 9px;
+        background: #fff;
+        border: 1px solid var(--d-line);
+        color: var(--d-ink);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        padding: 8px 16px;
+        border-radius: 999px;
         cursor: pointer;
+        min-height: 44px;
+        white-space: nowrap;
       }
     `,
   ],

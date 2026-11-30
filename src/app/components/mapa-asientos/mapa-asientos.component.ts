@@ -27,7 +27,7 @@ import { DispositivoId } from '../../models/consultorio.model';
           (click)="tocarPuerta()"
         >
           <ion-icon [name]="consultorio.puertaAbierta() ? 'lock-open-outline' : 'lock-closed-outline'"></ion-icon>
-          <span>Puerta • <strong>{{ consultorio.puertaAbierta() ? 'Abierta' : 'Cerrada' }}</strong></span>
+          <span>Puerta: <strong>{{ consultorio.puertaAbierta() ? 'Abierta' : 'Cerrada' }}</strong></span>
         </button>
       </div>
 
@@ -47,14 +47,14 @@ import { DispositivoId } from '../../models/consultorio.model';
               [name]="consultorio.ventiladores()[0]?.encendido ? 'sync-circle' : 'sync-circle-outline'"
               [class.spin]="consultorio.ventiladores()[0]?.encendido"
             ></ion-icon>
-            <span>V1 • {{ consultorio.ventiladores()[0]?.encendido ? 'ON' : 'OFF' }}</span>
+            <span>V1 {{ consultorio.ventiladores()[0]?.encendido ? 'encendido' : 'apagado' }}</span>
           </button>
 
           @for (asiento of asientosIzquierda(); track asiento.numero) {
             <div class="seat-card" [class.seat-occupied]="asiento.ocupado">
               <ion-icon [name]="asiento.ocupado ? 'person' : 'person-outline'"></ion-icon>
               <div class="seat-text">
-                <strong>Silla #{{ asiento.numero }}</strong>
+                <strong>Silla {{ asiento.numero }}</strong>
                 <span>{{ asiento.ocupado ? 'Ocupada' : 'Libre' }}</span>
               </div>
             </div>
@@ -70,14 +70,14 @@ import { DispositivoId } from '../../models/consultorio.model';
               [name]="consultorio.ventiladores()[1]?.encendido ? 'sync-circle' : 'sync-circle-outline'"
               [class.spin]="consultorio.ventiladores()[1]?.encendido"
             ></ion-icon>
-            <span>V2 • {{ consultorio.ventiladores()[1]?.encendido ? 'ON' : 'OFF' }}</span>
+            <span>V2 {{ consultorio.ventiladores()[1]?.encendido ? 'encendido' : 'apagado' }}</span>
           </button>
         </div>
 
         <!-- PASILLO CENTRAL LIMPIO -->
         <div class="pasillo-col" aria-hidden="true">
           <div class="pasillo-line"></div>
-          <div class="pasillo-text">PASILLO</div>
+          <div class="pasillo-text">Pasillo</div>
           <div class="pasillo-line"></div>
         </div>
 
@@ -95,14 +95,14 @@ import { DispositivoId } from '../../models/consultorio.model';
               [name]="consultorio.ventiladores()[2]?.encendido ? 'sync-circle' : 'sync-circle-outline'"
               [class.spin]="consultorio.ventiladores()[2]?.encendido"
             ></ion-icon>
-            <span>V3 • {{ consultorio.ventiladores()[2]?.encendido ? 'ON' : 'OFF' }}</span>
+            <span>V3 {{ consultorio.ventiladores()[2]?.encendido ? 'encendido' : 'apagado' }}</span>
           </button>
 
           @for (asiento of asientosDerecha(); track asiento.numero) {
             <div class="seat-card" [class.seat-occupied]="asiento.ocupado">
               <ion-icon [name]="asiento.ocupado ? 'person' : 'person-outline'"></ion-icon>
               <div class="seat-text">
-                <strong>Silla #{{ asiento.numero }}</strong>
+                <strong>Silla {{ asiento.numero }}</strong>
                 <span>{{ asiento.ocupado ? 'Ocupada' : 'Libre' }}</span>
               </div>
             </div>
@@ -118,7 +118,7 @@ import { DispositivoId } from '../../models/consultorio.model';
               [name]="consultorio.ventiladores()[3]?.encendido ? 'sync-circle' : 'sync-circle-outline'"
               [class.spin]="consultorio.ventiladores()[3]?.encendido"
             ></ion-icon>
-            <span>V4 • {{ consultorio.ventiladores()[3]?.encendido ? 'ON' : 'OFF' }}</span>
+            <span>V4 {{ consultorio.ventiladores()[3]?.encendido ? 'encendido' : 'apagado' }}</span>
           </button>
         </div>
       </div>
@@ -128,9 +128,9 @@ import { DispositivoId } from '../../models/consultorio.model';
     `
       .consultorio-plano {
         background: #FFFFFF;
-        border: 1px solid #EFEBE9;
-        border-radius: 14px;
-        padding: 12px;
+        border: 0;
+        border-radius: 16px;
+        padding: 0;
       }
       .top-infra-bar {
         display: grid;
@@ -142,28 +142,29 @@ import { DispositivoId } from '../../models/consultorio.model';
         align-items: center;
         justify-content: center;
         gap: 6px;
-        padding: 10px 12px;
-        border-radius: 10px;
-        border: 1.5px solid #D9B6BD;
-        background: #FFF9FA;
-        color: #5C4E52;
-        font-size: 0.82rem;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--d-line);
+        background: #fff;
+        color: var(--d-ink);
+        font-size: 0.8125rem;
         font-weight: 600;
         cursor: pointer;
-        box-shadow: 0 1px 4px rgba(176, 30, 83, 0.06);
+        box-shadow: none;
         transition: transform 0.15s ease, background 0.15s ease;
+        min-height: 44px;
       }
       .control-chip:active {
         transform: scale(0.98);
       }
       .puerta-abierta {
-        background: #E8F5E9;
-        border-color: #66BB6A;
-        color: #2E7D32;
+        background: var(--d-sage-50);
+        border-color: var(--d-sage-100);
+        color: var(--d-sage-700);
       }
       .sala-grid {
         display: grid;
-        grid-template-columns: 1fr 28px 1fr;
+        grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);
         gap: 8px;
         align-items: stretch;
       }
@@ -174,9 +175,9 @@ import { DispositivoId } from '../../models/consultorio.model';
       }
       .hilera-label {
         text-align: center;
-        font-size: 0.68rem;
-        font-weight: 800;
-        color: #8C7C80;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--d-muted);
         text-transform: uppercase;
         letter-spacing: 0.05em;
       }
@@ -185,24 +186,25 @@ import { DispositivoId } from '../../models/consultorio.model';
         align-items: center;
         justify-content: center;
         gap: 6px;
-        padding: 9px 8px;
-        border-radius: 10px;
-        background: #FFF9FA;
-        border: 1.5px solid #D9B6BD;
-        color: #5C4E52;
-        font-size: 0.76rem;
-        font-weight: 800;
+        padding: 8px;
+        border-radius: 999px;
+        background: #fff;
+        border: 1px solid var(--d-line);
+        color: var(--d-ink);
+        font-size: 0.8125rem;
+        font-weight: 600;
         cursor: pointer;
-        box-shadow: 0 1px 4px rgba(176, 30, 83, 0.05);
+        box-shadow: none;
         transition: all 0.15s ease;
+        min-height: 44px;
       }
       .fan-btn:active {
         transform: scale(0.97);
       }
       .fan-on {
-        background: #B01E53;
-        border-color: #B01E53;
-        color: #FFFFFF;
+        background: var(--d-brand);
+        border-color: var(--d-brand);
+        color: #fff;
       }
       .spin {
         animation: girar 1.3s linear infinite;
@@ -215,15 +217,15 @@ import { DispositivoId } from '../../models/consultorio.model';
         display: flex;
         align-items: center;
         gap: 10px;
-        padding: 10px 11px;
-        border-radius: 11px;
-        border: 1px dashed #E2DBD8;
-        background: #FAFAFA;
+        padding: 14px 12px;
+        border-radius: 16px;
+        border: 1px solid var(--d-line);
+        background: var(--d-cream);
         user-select: none;
       }
       .seat-card ion-icon {
         font-size: 1.25rem;
-        color: #43A047;
+        color: var(--d-sage);
         flex-shrink: 0;
       }
       .seat-text {
@@ -232,24 +234,24 @@ import { DispositivoId } from '../../models/consultorio.model';
         line-height: 1.2;
       }
       .seat-text strong {
-        font-size: 0.82rem;
-        color: #1E1E1E;
+        font-size: 0.9375rem;
+        color: var(--d-ink);
       }
       .seat-text span {
-        font-size: 0.7rem;
-        font-weight: 700;
-        color: #43A047;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--d-sage-700);
       }
       .seat-occupied {
         border-style: solid;
-        border-color: #E5C2CC;
-        background: #F7E6EA;
+        border-color: var(--d-brand-200);
+        background: var(--d-brand-50);
       }
       .seat-occupied ion-icon {
-        color: #B01E53;
+        color: var(--d-brand);
       }
       .seat-occupied .seat-text span {
-        color: #B01E53;
+        color: var(--d-brand-700);
       }
       .pasillo-col {
         display: flex;
@@ -263,8 +265,8 @@ import { DispositivoId } from '../../models/consultorio.model';
         flex: 1;
         background: repeating-linear-gradient(
           to bottom,
-          #E0D8D5 0,
-          #E0D8D5 5px,
+          var(--d-line) 0,
+          var(--d-line) 5px,
           transparent 5px,
           transparent 10px
         );
@@ -273,10 +275,10 @@ import { DispositivoId } from '../../models/consultorio.model';
       .pasillo-text {
         writing-mode: vertical-rl;
         transform: rotate(180deg);
-        font-size: 0.58rem;
-        font-weight: 800;
+        font-size: 0.75rem;
+        font-weight: 600;
         letter-spacing: 2px;
-        color: #B0A8A5;
+        color: var(--d-muted);
       }
     `,
   ],

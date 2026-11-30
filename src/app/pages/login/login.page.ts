@@ -31,22 +31,22 @@ import { AuthService } from '../../core/services/auth.service';
     <ion-content class="login-content">
       <div class="page-center">
         <div class="login-card">
-          <div class="brand-header">
-            <div class="brand-logo">
-              <ion-icon name="medkit-outline"></ion-icon>
-            </div>
-            <div>
-              <div class="brand-name">DENTISSA</div>
-              <div class="brand-tag">ODONTOLOGÍA INTEGRAL &amp; IoT</div>
-            </div>
-          </div>
+          <aside class="portada">
+            <span class="portada-marca">
+              <img src="assets/marca/marca.jpg" alt="" width="44" height="44" />
+              <span><strong>Dra. Melissa López</strong><small>Odontología integral</small></span>
+            </span>
+            <p>Cada cita merece una atención bien coordinada.</p>
+          </aside>
 
+          <section class="formulario">
           <div class="eyebrow">
             <span class="line"></span>
-            <span>ACCESO PROFESIONAL</span>
+            <span>Acceso profesional</span>
           </div>
 
-          <h2>Hola de nuevo</h2>
+          <h1>Hola de nuevo</h1>
+          <p class="intro">Entra con tu cuenta para controlar la sala del consultorio.</p>
 
           <div class="field-group">
             <label for="emailInput">Correo electrónico</label>
@@ -55,7 +55,9 @@ import { AuthService } from '../../core/services/auth.service';
                 id="emailInput"
                 type="email"
                 placeholder="nombre@consultorio.com"
-                autocomplete="email"
+                autocomplete="username"
+                inputmode="email"
+                autocapitalize="none"
                 [(ngModel)]="email"
                 (keyup.enter)="entrar()"
               />
@@ -96,7 +98,7 @@ import { AuthService } from '../../core/services/auth.service';
           >
             @if (cargando()) {
               <ion-spinner name="crescent" class="btn-spin"></ion-spinner>
-              <span>Verificando...</span>
+              <span>Entrando…</span>
             } @else {
               <span>Iniciar sesión</span>
               <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
@@ -107,6 +109,7 @@ import { AuthService } from '../../core/services/auth.service';
             <ion-icon name="shield-checkmark-outline"></ion-icon>
             <span>Tu información está protegida y solo es visible para usuarios autorizados.</span>
           </div>
+          </section>
         </div>
       </div>
     </ion-content>
@@ -114,153 +117,167 @@ import { AuthService } from '../../core/services/auth.service';
   styles: [
     `
       .login-content {
-        --background: #f5ecee;
+        --background: radial-gradient(circle at 0 0, #f7d4cb80, transparent 45%),
+          radial-gradient(circle at 100% 100%, #f6c2d14d, transparent 45%), var(--d-cream);
       }
       .page-center {
         min-height: 100%;
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 20px;
+        padding: 24px 16px;
       }
       .login-card {
+        display: grid;
         width: 100%;
-        max-width: 420px;
-        background: #ffffff;
-        border-radius: 24px;
-        padding: 32px 28px;
-        box-shadow: 0 20px 50px rgba(92, 34, 52, 0.12);
-        border: 1px solid #ecd9dd;
+        max-width: 440px;
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid var(--d-line);
+        border-radius: 32px;
+        box-shadow: var(--d-sombra-alta);
       }
-      @media (min-width: 480px) {
-        .login-card {
-          padding: 38px 36px;
-        }
+      .portada {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 20px;
+        color: #fff;
+        background: linear-gradient(to top, #2b1a20e6, #2b1a2066), url('/assets/marca/hero-inicio.webp') 62% center / cover;
       }
-      .brand-header {
+      .portada-marca {
         display: flex;
         align-items: center;
         gap: 12px;
-        padding-bottom: 20px;
-        margin-bottom: 22px;
-        border-bottom: 1px solid #f2e4e7;
       }
-      .brand-logo {
-        width: 44px;
-        height: 44px;
-        border-radius: 14px;
-        background: #a83256;
-        color: #ffffff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.35rem;
-        box-shadow: 0 6px 14px rgba(168, 50, 86, 0.24);
-        flex-shrink: 0;
+      .portada-marca img {
+        border-radius: 999px;
       }
-      .brand-name {
-        font-size: 1.2rem;
-        font-weight: 800;
-        letter-spacing: 1px;
-        color: #1f1719;
-        line-height: 1.1;
+      .portada-marca strong {
+        display: block;
+        font: italic 500 1.375rem/1.2 var(--d-serif);
       }
-      .brand-tag {
-        font-size: 0.64rem;
-        font-weight: 700;
-        letter-spacing: 1.1px;
-        color: #7d686c;
-        margin-top: 3px;
+      .portada-marca small {
+        font-size: 0.8125rem;
+      }
+      .portada p {
+        display: none;
+        margin: 0;
+        font: 500 2.25rem/1.1 var(--d-serif);
+        letter-spacing: -0.02em;
+      }
+      .formulario {
+        padding: 28px 20px;
+      }
+      @media (min-width: 480px) {
+        .formulario {
+          padding: 40px;
+        }
+      }
+      @media (min-width: 900px) {
+        .login-card {
+          grid-template-columns: 0.95fr 1.05fr;
+          max-width: 1024px;
+        }
+        .portada {
+          padding: 40px;
+        }
+        .portada p {
+          display: block;
+        }
+        .formulario {
+          padding: 56px;
+        }
       }
       .eyebrow {
         display: flex;
         align-items: center;
         gap: 8px;
-        font-size: 0.68rem;
-        font-weight: 800;
-        letter-spacing: 1.3px;
-        color: #9c3353;
-        margin-bottom: 8px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--d-brand-700);
       }
       .eyebrow .line {
         width: 18px;
-        height: 1.5px;
-        background: #9c3353;
+        height: 1px;
+        background: currentColor;
       }
-      .login-card h2 {
-        font-family: Georgia, 'Times New Roman', serif;
-        font-size: 1.85rem;
-        font-weight: 700;
-        color: #1f1719;
-        margin: 0 0 22px;
+      h1 {
+        margin: 12px 0 8px;
+        font: 500 2.125rem/1.1 var(--d-serif);
+        letter-spacing: -0.02em;
+        color: var(--d-ink);
+      }
+      .intro {
+        margin: 0 0 24px;
+        font-size: 0.9375rem;
+        line-height: 1.55;
+        color: var(--d-muted);
       }
       .field-group {
-        margin-bottom: 16px;
+        margin-bottom: 20px;
       }
       .field-group label {
         display: block;
-        font-size: 0.78rem;
-        font-weight: 700;
-        color: #3a2d30;
-        margin-bottom: 6px;
+        margin-bottom: 8px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--d-ink);
       }
       .input-box {
         display: flex;
         align-items: center;
-        border: 1.5px solid #e2cdd2;
+        min-height: 48px;
+        padding-left: 14px;
+        border: 1px solid var(--d-field);
         border-radius: 12px;
-        background: #fdfafb;
-        padding: 0 12px;
-        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        background: #fff;
       }
       .input-box:focus-within {
-        border-color: #a83256;
-        background: #ffffff;
-        box-shadow: 0 0 0 3px rgba(168, 50, 86, 0.12);
+        border-color: var(--d-brand-500);
+        box-shadow: 0 0 0 4px rgb(215 80 120 / 0.15);
       }
       .input-box input {
         flex: 1;
-        border: none;
+        min-width: 0;
+        min-height: 46px;
+        padding: 0 14px 0 0;
+        border: 0;
+        outline: 0;
         background: transparent;
-        padding: 12px 4px;
-        font-size: 0.88rem;
-        color: #1f1719;
-        outline: none;
+        font-size: 16px;
+        color: var(--d-ink);
       }
       .input-box input::placeholder {
-        color: #a8969a;
+        color: var(--d-muted);
       }
       .eye-btn {
-        background: transparent;
-        border: none;
-        color: #7d686c;
-        font-size: 1.15rem;
-        padding: 4px;
         display: flex;
         align-items: center;
-        cursor: pointer;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        border: 0;
+        background: transparent;
+        font-size: 1.25rem;
+        color: var(--d-muted);
       }
       .error-banner {
-        background: #fde8ec;
-        border: 1px solid #f5b7c3;
-        color: #9e1c34;
-        font-size: 0.76rem;
-        font-weight: 700;
-        padding: 9px 12px;
-        border-radius: 10px;
-        margin-bottom: 14px;
-        line-height: 1.35;
+        margin-bottom: 16px;
+        padding: 12px 14px;
+        border: 1px solid var(--d-rose-200);
+        border-radius: 12px;
+        background: var(--d-rose-50);
+        color: var(--d-rose-800);
+        font-size: 0.875rem;
+        line-height: 1.45;
       }
       .submit-btn {
-        --background: #a83256;
-        --background-hover: #8f2646;
-        --border-radius: 999px;
-        --box-shadow: 0 8px 20px rgba(168, 50, 86, 0.28);
-        height: 46px;
-        font-weight: 700;
-        font-size: 0.88rem;
-        text-transform: none;
-        margin: 8px 0 18px;
+        min-height: 48px;
+        margin: 4px 0 0;
+        font-size: 0.9375rem;
       }
       .btn-spin {
         width: 18px;
@@ -271,15 +288,17 @@ import { AuthService } from '../../core/services/auth.service';
         display: flex;
         align-items: flex-start;
         gap: 8px;
-        font-size: 0.72rem;
-        line-height: 1.4;
-        color: #6e5c60;
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid var(--d-line);
+        font-size: 0.8125rem;
+        line-height: 1.45;
+        color: var(--d-muted);
       }
       .security-note ion-icon {
-        color: #1e8e54;
-        font-size: 1rem;
         flex-shrink: 0;
-        margin-top: 1px;
+        font-size: 1rem;
+        color: var(--d-sage);
       }
     `,
   ],

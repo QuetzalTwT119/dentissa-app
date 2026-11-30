@@ -44,11 +44,11 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
       <div class="kpi-grid">
         <div class="kpi-item">
           <div class="kpi-val">{{ ventiladoresActivos() }}/4</div>
-          <div class="kpi-lbl">Ventiladores Activos</div>
+          <div class="kpi-lbl">Ventiladores activos</div>
         </div>
         <div class="kpi-item">
           <div class="kpi-val">{{ consultorio.citasAtendidasHoy() }}</div>
-          <div class="kpi-lbl">Accesos QR Hoy</div>
+          <div class="kpi-lbl">Accesos con QR hoy</div>
         </div>
       </div>
     </div>
@@ -57,10 +57,10 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
     `
       .card-box {
         background: #FFFFFF;
-        border: 1px solid #EFEBE9;
-        border-radius: 16px;
-        padding: 16px;
-        box-shadow: 0 2px 10px rgba(30, 30, 30, 0.03);
+        border: 1px solid var(--d-line);
+        border-radius: 24px;
+        padding: 20px;
+        box-shadow: var(--d-sombra);
         margin-bottom: 14px;
       }
       .top-user-row {
@@ -78,28 +78,31 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
       .avatar-circle {
         width: 46px;
         height: 46px;
-        border-radius: 12px;
-        background: #B01E53;
-        color: #FFFFFF;
+        border-radius: 999px;
+        background: var(--d-brand-50);
+        color: var(--d-brand-700);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.94rem;
-        font-weight: 800;
+        font-size: 0.9375rem;
+        font-weight: 600;
         flex-shrink: 0;
       }
       .avatar-img {
         width: 44px;
         height: 44px;
-        border-radius: 12px;
+        border-radius: 999px;
         object-fit: cover;
-        border: 1px solid #ead4d8;
+        border: 1px solid var(--d-line);
         flex-shrink: 0;
       }
       .user-name {
-        font-size: 0.96rem;
-        font-weight: 800;
-        color: #1E1E1E;
+        font-size: 1.3125rem;
+        font-weight: 500;
+        color: var(--d-ink);
+        font-family: var(--d-serif);
+        letter-spacing: -0.01em;
+        line-height: 1.25;
       }
       .badges-row {
         display: flex;
@@ -111,25 +114,26 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        padding: 2px 8px;
-        border-radius: 6px;
-        background: #F7E6EA;
-        color: #B01E53;
-        font-size: 0.66rem;
-        font-weight: 800;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--d-brand-50);
+        color: var(--d-brand-700);
+        font-size: 0.75rem;
+        font-weight: 600;
       }
       .aforo-badge {
         display: flex;
         align-items: center;
         gap: 5px;
-        background: #F7E6EA;
-        border: 1px solid #e5b8c6;
-        color: #B01E53;
+        background: var(--d-brand-50);
+        border: 1px solid var(--d-line);
+        color: var(--d-brand-700);
         padding: 6px 12px;
-        border-radius: 10px;
-        font-size: 0.85rem;
-        font-weight: 800;
+        border-radius: 999px;
+        font-size: 0.8125rem;
+        font-weight: 600;
         flex-shrink: 0;
+        white-space: nowrap;
       }
       .kpi-grid {
         display: grid;
@@ -137,21 +141,22 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
         gap: 8px;
       }
       .kpi-item {
-        background: #F7E6EA;
-        border: 1px solid #EED5DC;
-        border-radius: 12px;
-        padding: 10px 8px;
+        background: var(--d-cream);
+        border: 1px solid var(--d-line);
+        border-radius: 16px;
+        padding: 14px;
         text-align: center;
       }
       .kpi-val {
-        font-size: 1.05rem;
-        font-weight: 800;
-        color: #B01E53;
+        font-size: 1.6875rem;
+        font-weight: 500;
+        color: var(--d-ink);
+        font-family: var(--d-serif);
       }
       .kpi-lbl {
-        font-size: 0.7rem;
-        font-weight: 700;
-        color: #6f5c60;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--d-muted);
       }
     `,
   ],
