@@ -35,7 +35,7 @@ import { ConsultorioService } from '../../core/services/consultorio.service';
     AppHeaderComponent,
   ],
   template: `
-    <app-header titulo="Acceso QR • Puerta Principal"></app-header>
+    <app-header titulo="Dentissa • Puerta Principal"></app-header>
 
     <ion-content class="qr-content">
       <div class="segment-wrap">

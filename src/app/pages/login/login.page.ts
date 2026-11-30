@@ -318,4 +318,26 @@ export class LoginPage {
       this.errorMsg.set(res.mensaje || 'No se pudo iniciar sesión.');
     }
   }
+
+  ionViewWillEnter(): void {
+    this.limpiarFormularioLogin();
+  }
+
+  ionViewDidLeave(): void {
+    this.limpiarFormularioLogin();
+  }
+
+  private limpiarFormularioLogin(): void {
+    const self = this as any;
+    if ('email' in self) self.email = '';
+    if ('correo' in self) self.correo = '';
+    if ('password' in self) self.password = '';
+    if ('contrasena' in self) self.contrasena = '';
+    if (self.loginForm && typeof self.loginForm.reset === 'function') {
+      self.loginForm.reset();
+    }
+    if (self.form && typeof self.form.reset === 'function') {
+      self.form.reset();
+    }
+  }
 }
